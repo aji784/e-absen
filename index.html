@@ -1,0 +1,3864 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Absen Digital TK JOROK TIRAM</title>
+  <meta name="description" content="Aplikasi E-Absen Digital TK JOROK TIRAM berbasis web dengan multi-role dashboard, QR attendance, dan integrasi Google Apps Script + Google Sheets." />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.css">
+  <style>
+    :root {
+      --primary: #0d6efd;
+      --secondary: #212529;
+      --surface: #ffffff;
+      --surface-2: #f8f9fa;
+      --surface-3: #eef4ff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: rgba(15, 23, 42, 0.08);
+      --shadow: 0 18px 45px rgba(13, 110, 253, 0.12);
+      --success: #198754;
+      --warning: #ffc107;
+      --danger: #dc3545;
+      --info: #0dcaf0;
+    }
+
+    body.dark-mode {
+      --primary: #60a5fa;
+      --secondary: #e5e7eb;
+      --surface: #111827;
+      --surface-2: #0f172a;
+      --surface-3: #172033;
+      --text: #f3f4f6;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background: var(--surface-2);
+      color: var(--text);
+      scroll-behavior: smooth;
+    }
+
+    a { text-decoration: none; }
+
+    .glass-card {
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 1.4rem;
+      backdrop-filter: blur(14px);
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      box-shadow: 0 12px 35px rgba(15, 23, 42, 0.05);
+    }
+
+    body.dark-mode .section-card,
+    body.dark-mode .glass-card,
+    body.dark-mode .modal-content,
+    body.dark-mode .dropdown-menu,
+    body.dark-mode .offcanvas,
+    body.dark-mode .table,
+    body.dark-mode .card {
+      color: var(--text);
+      background: var(--surface);
+      border-color: var(--border);
+    }
+
+    body.dark-mode .form-control,
+    body.dark-mode .form-select,
+    body.dark-mode .form-control:focus,
+    body.dark-mode .form-select:focus,
+    body.dark-mode .input-group-text,
+    body.dark-mode .accordion-button,
+    body.dark-mode .accordion-body,
+    body.dark-mode .list-group-item,
+    body.dark-mode .nav-tabs .nav-link,
+    body.dark-mode .form-check-input {
+      background-color: #0f172a;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    body.dark-mode .table-striped>tbody>tr:nth-of-type(odd)>* {
+      color: var(--text);
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    body.dark-mode .table-hover>tbody>tr:hover>* {
+      color: var(--text);
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    body.dark-mode .text-muted,
+    body.dark-mode .small,
+    body.dark-mode .form-text,
+    body.dark-mode .dataTables_info,
+    body.dark-mode label,
+    body.dark-mode .page-link,
+    body.dark-mode .nav-link,
+    body.dark-mode .btn-outline-secondary,
+    body.dark-mode .btn-outline-primary,
+    body.dark-mode .btn-outline-dark {
+      color: var(--muted) !important;
+    }
+
+    body.dark-mode .page-link,
+    body.dark-mode .page-item.disabled .page-link {
+      background: #0f172a;
+      border-color: var(--border);
+    }
+
+    body.dark-mode .swal2-popup {
+      background: #111827;
+      color: #f9fafb;
+    }
+
+    .brand-gradient {
+      background: linear-gradient(135deg, #0d6efd 0%, #4f46e5 55%, #06b6d4 100%);
+      color: white;
+    }
+
+    .public-hero {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(13, 110, 253, 0.22), transparent 38%),
+        radial-gradient(circle at bottom right, rgba(79, 70, 229, 0.18), transparent 32%),
+        linear-gradient(180deg, #f7fbff 0%, #eef5ff 40%, #f8f9fa 100%);
+    }
+
+    body.dark-mode .public-hero {
+      background:
+        radial-gradient(circle at top left, rgba(96, 165, 250, 0.16), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(6, 182, 212, 0.14), transparent 30%),
+        linear-gradient(180deg, #0b1220 0%, #101827 45%, #0f172a 100%);
+    }
+
+    .hero-badge,
+    .soft-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .55rem .9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(13, 110, 253, 0.14);
+      background: rgba(13, 110, 253, 0.07);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: .9rem;
+    }
+
+    .feature-chip {
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.12);
+      color: white;
+      border-radius: 999px;
+      padding: .5rem .85rem;
+      font-size: .8rem;
+      font-weight: 500;
+    }
+
+    .stat-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 145px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      box-shadow: 0 14px 35px rgba(15, 23, 42, 0.04);
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 999px;
+      background: rgba(13, 110, 253, 0.08);
+      top: -35px;
+      right: -35px;
+    }
+
+    .stat-icon {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 1rem;
+      font-size: 1.25rem;
+      color: white;
+      background: linear-gradient(135deg, #0d6efd, #4f46e5);
+      box-shadow: 0 12px 28px rgba(13, 110, 253, 0.25);
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 286px;
+      height: 100vh;
+      padding: 1.15rem;
+      background: linear-gradient(180deg, #0d6efd 0%, #0b58ca 38%, #0f172a 100%);
+      color: white;
+      z-index: 1032;
+      transition: transform .3s ease;
+      overflow-y: auto;
+      box-shadow: 18px 0 45px rgba(2, 6, 23, 0.18);
+    }
+
+    .sidebar .nav-link {
+      color: rgba(255,255,255,.84);
+      border-radius: 1rem;
+      padding: .85rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      font-weight: 500;
+      transition: .25s ease;
+    }
+
+    .sidebar .nav-link:hover,
+    .sidebar .nav-link.active {
+      color: white !important;
+      background: rgba(255,255,255,.12);
+      transform: translateX(4px);
+    }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.4);
+      z-index: 1031;
+      display: none;
+    }
+
+    .sidebar-backdrop.show { display: block; }
+
+    .main-wrapper {
+      margin-left: 286px;
+      min-height: 100vh;
+      transition: margin-left .3s ease;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+      background: color-mix(in srgb, var(--surface) 84%, transparent);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      object-fit: cover;
+      background: linear-gradient(135deg, #0d6efd, #06b6d4);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+    }
+
+    .avatar-lg {
+      width: 72px;
+      height: 72px;
+      font-size: 1.4rem;
+    }
+
+    .table-responsive {
+      border-radius: 1rem;
+    }
+
+    .badge-soft {
+      padding: .5rem .8rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: .78rem;
+    }
+
+    .badge-soft-primary { background: rgba(13, 110, 253, .1); color: #0d6efd; }
+    .badge-soft-success { background: rgba(25, 135, 84, .12); color: #198754; }
+    .badge-soft-warning { background: rgba(255, 193, 7, .16); color: #8a6d00; }
+    .badge-soft-danger { background: rgba(220, 53, 69, .12); color: #dc3545; }
+    .badge-soft-info { background: rgba(13, 202, 240, .12); color: #087990; }
+    .badge-soft-dark { background: rgba(33, 37, 41, .08); color: #212529; }
+
+    body.dark-mode .badge-soft-primary { color: #93c5fd; }
+    body.dark-mode .badge-soft-success { color: #86efac; }
+    body.dark-mode .badge-soft-warning { color: #fde68a; }
+    body.dark-mode .badge-soft-danger { color: #fca5a5; }
+    body.dark-mode .badge-soft-info { color: #67e8f9; }
+    body.dark-mode .badge-soft-dark { color: #e5e7eb; }
+
+    .action-btn {
+      width: 34px;
+      height: 34px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: .75rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: .2s ease;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(13, 110, 253, .28);
+      color: var(--primary);
+    }
+
+    .code-block {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: .88rem;
+      line-height: 1.6;
+      background: #0b1020;
+      color: #dbeafe;
+      border-radius: 1rem;
+      padding: 1rem;
+      max-height: 480px;
+      overflow: auto;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .guide-step {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+    }
+
+    .qr-box {
+      min-height: 240px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-2);
+      border-radius: 1rem;
+      border: 1px dashed rgba(13, 110, 253, 0.3);
+    }
+
+    .empty-state {
+      padding: 2.4rem 1rem;
+      text-align: center;
+      border-radius: 1rem;
+      border: 1px dashed rgba(13, 110, 253, .22);
+      background: rgba(13, 110, 253, .03);
+    }
+
+    .proof-preview {
+      font-size: .8rem;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      cursor: pointer;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .mini-metric {
+      border-radius: 1rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 1rem;
+      height: 100%;
+    }
+
+    .cursor-pointer { cursor: pointer; }
+
+    /* Sidebar collapse behavior: desktop collapse + mobile overlay */
+    body.sidebar-collapsed .sidebar {
+      transform: translateX(-100%);
+    }
+    body.sidebar-collapsed .main-wrapper {
+      margin-left: 0;
+    }
+    body.sidebar-collapsed .sidebar-backdrop.show {
+      display: none;
+    }
+
+    @media (max-width: 991.98px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.show {
+        transform: translateX(0);
+      }
+      .main-wrapper {
+        margin-left: 0;
+      }
+      body.sidebar-collapsed .sidebar.show {
+        transform: translateX(-100%);
+      }
+    }
+
+    @media (max-width: 767.98px) {
+      .public-hero .display-5 {
+        font-size: 2.25rem;
+      }
+      .stat-card { min-height: 132px; }
+    }
+
+    /* DataTables custom tweaks to match the reference image */
+    .dataTables_wrapper .dataTables_length select {
+      padding: .35rem 1.75rem .35rem .75rem;
+      border-radius: .5rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .dataTables_wrapper .dataTables_filter input {
+      padding: .45rem .75rem;
+      border-radius: .5rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      min-width: 220px;
+    }
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .dataTables_wrapper .pagination {
+      margin-bottom: 0;
+      justify-content: flex-end;
+      gap: .25rem;
+    }
+    .dataTables_wrapper .page-link {
+      min-width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: .5rem !important;
+      margin: 0;
+      padding: .25rem .6rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+    .dataTables_wrapper .page-item.active .page-link {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: white;
+    }
+    body.dark-mode .dataTables_wrapper .page-item.active .page-link {
+      background: #1f2937;
+      border-color: #1f2937;
+    }
+    .dataTables_wrapper .page-item.disabled .page-link {
+      opacity: .55;
+    }
+    .dataTables_wrapper .page-link:hover {
+      background: var(--surface-2);
+      color: var(--primary);
+    }
+    .dataTables_wrapper table.table {
+      border-spacing: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="publicApp"></div>
+
+  <div id="appShell" class="d-none">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+    <div class="main-wrapper">
+      <header id="topbar" class="topbar"></header>
+      <main id="mainContent" class="container-fluid py-4 px-3 px-lg-4"></main>
+    </div>
+  </div>
+
+  <div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold" id="userModalTitle">Tambah Pengguna</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="userForm">
+          <div class="modal-body pt-0">
+            <input type="hidden" id="userId">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Nama Lengkap</label>
+                <input type="text" id="userName" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Username</label>
+                <input type="text" id="userUsername" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Email</label>
+                <input type="email" id="userEmail" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Nomor HP</label>
+                <input type="text" id="userPhone" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Role</label>
+                <select id="userRole" class="form-select" required>
+                  <option value="Super Admin">Super Admin</option>
+                  <option value="Kepala Sekolah">Kepala Sekolah</option>
+                  <option value="Wali Kelas">Wali Kelas</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Status</label>
+                <select id="userStatus" class="form-select" required>
+                  <option value="Active">Active</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Kelas Tanggung Jawab</label>
+                <select id="userAssignedClass" class="form-select">
+                  <option value="">Pilih Kelas</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Password</label>
+                <input type="password" id="userPassword" class="form-control" placeholder="Isi saat tambah atau reset manual">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Konfirmasi Password</label>
+                <input type="password" id="userPasswordConfirm" class="form-control" placeholder="Ulangi password">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Foto Profil</label>
+                <input type="file" id="userPhotoInput" class="form-control" accept="image/*">
+                <div class="form-text">Opsional. Akan disimpan di browser untuk demo.</div>
+              </div>
+              <div class="col-md-6 d-flex align-items-end">
+                <div class="w-100 d-flex align-items-center gap-3">
+                  <div id="userPhotoPreview" class="avatar avatar-lg">U</div>
+                  <div class="text-muted small">Preview foto pengguna</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary rounded-pill px-4">Simpan Pengguna</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="studentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold" id="studentModalTitle">Tambah Siswa</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="studentForm">
+          <div class="modal-body pt-0">
+            <input type="hidden" id="studentId">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">NIS</label>
+                <input type="text" id="studentNis" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">NISN</label>
+                <input type="text" id="studentNisn" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Nama Siswa</label>
+                <input type="text" id="studentName" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Jenis Kelamin</label>
+                <select id="studentGender" class="form-select" required>
+                  <option value="Laki-laki">Laki-laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Tempat Lahir</label>
+                <input type="text" id="studentBirthPlace" class="form-control">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Tanggal Lahir</label>
+                <input type="date" id="studentBirthDate" class="form-control">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Kelas</label>
+                <select id="studentClass" class="form-select" required></select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Nama Wali Kelas</label>
+                <input type="text" id="studentHomeroom" class="form-control">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Nomor Orang Tua</label>
+                <input type="text" id="studentParentPhone" class="form-control">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary rounded-pill px-4">Simpan Siswa</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="classModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold" id="classModalTitle">Tambah Kelas</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="classForm">
+          <div class="modal-body pt-0">
+            <input type="hidden" id="classId">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Nama Kelas</label>
+                <input type="text" id="className" class="form-control" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Tingkat</label>
+                <input type="text" id="classLevel" class="form-control" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Wali Kelas</label>
+                <input type="text" id="classHomeroom" class="form-control" required>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary rounded-pill px-4">Simpan Kelas</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="qrModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold">QR Code Absensi Siswa</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="qr-box mb-3" id="qrCodeTarget"></div>
+          <div id="qrStudentInfo" class="small text-muted"></div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
+          <button type="button" class="btn btn-primary" data-action="download-qr"><i class="fa-solid fa-download me-2"></i>Download QR</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="scannerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold">Scan QR Absensi</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+            <div class="alert alert-primary rounded-4 border-0">
+                  Izinkan akses kamera untuk memindai QR siswa TK JOROK TIRAM. Jika QR berisi NIS valid, status akan tercatat sebagai <strong>Hadir</strong> pada tanggal aktif.
+                </div>
+          <div id="qrScanner" class="rounded-4 overflow-hidden"></div>
+          <div id="scannerResult" class="mt-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold">Profil Pengguna</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="profileForm">
+          <div class="modal-body pt-0">
+            <div class="text-center mb-3">
+              <div id="profilePreview" class="avatar avatar-lg mx-auto mb-2">P</div>
+              <input type="file" id="profilePhotoInput" class="form-control" accept="image/*">
+            </div>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Nama Lengkap</label>
+                <input type="text" id="profileName" class="form-control" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Email</label>
+                <input type="email" id="profileEmail" class="form-control" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Nomor HP</label>
+                <input type="text" id="profilePhone" class="form-control">
+              </div>
+              <div class="col-12">
+                <label class="form-label">Password Baru</label>
+                <input type="password" id="profilePassword" class="form-control" placeholder="Kosongkan jika tidak ingin mengubah">
+              </div>
+              <div class="col-12">
+                <label class="form-label">Konfirmasi Password Baru</label>
+                <input type="password" id="profilePasswordConfirm" class="form-control" placeholder="Ulangi password baru">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary rounded-pill px-4">Simpan Profil</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="settingsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold">Pengaturan Sistem</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="settingsForm">
+          <div class="modal-body pt-0">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Nama Sekolah / Aplikasi</label>
+                <input type="text" id="settingsSchoolName" class="form-control" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label">URL Google Apps Script Web App</label>
+                <input type="url" id="settingsAppScriptUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec">
+                <div class="form-text">Opsional untuk mode demo. Gunakan URL hasil deploy Web App dari Google Apps Script.</div>
+              </div>
+              <div class="col-12 d-flex align-items-center justify-content-between rounded-4 p-3" style="background: var(--surface-2); border: 1px solid var(--border);">
+                <div>
+                  <div class="fw-semibold">Dark Mode</div>
+                  <div class="small text-muted">Aktifkan tema gelap untuk dashboard.</div>
+                </div>
+                <div class="form-check form-switch m-0">
+                  <input class="form-check-input" type="checkbox" id="settingsDarkMode">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-0 d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-primary rounded-pill" data-action="test-connection"><i class="fa-solid fa-plug-circle-check me-2"></i>Test Koneksi</button>
+            <div>
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+              <button type="submit" class="btn btn-primary rounded-pill px-4">Simpan Pengaturan</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.datatables.net/2.1.8/js/dataTables.js"></script>
+  <script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+  <script>
+    const STORAGE_KEY = 'eabsen-digital-state-v1';
+    const SESSION_KEY = 'eabsen-digital-session-v1';
+    const APP_VERSION = '1.0.0';
+    const SCHOOL_NAME = 'TK JOROK TIRAM';
+    const STATUS_ATTENDANCE = ['Hadir', 'Izin', 'Sakit', 'Alpha'];
+    const ROLE_OPTIONS = [
+      'Super Admin',
+      'Kepala Sekolah',
+      'Wali Kelas'
+    ];
+    const ROUTE_TITLES = {
+      login: 'Login',
+      register: 'Registrasi',
+      guide: 'Panduan Instalasi & Google Apps Script',
+      'admin-dashboard': 'Dashboard Super Admin',
+      'admin-users': 'Manajemen User',
+      'admin-students': 'Data Siswa',
+      'admin-classes': 'Data Kelas',
+      'admin-attendance': 'Rekap Absensi',
+      'admin-logs': 'Audit Log Aktivitas',
+      'principal-dashboard': 'Dashboard Kepala Sekolah',
+      'principal-monitoring': 'Monitoring Absensi',
+      'principal-reports': 'Laporan & Validasi',
+      'homeroom-dashboard': 'Dashboard Wali Kelas',
+      'homeroom-attendance': 'Kelola Absensi'
+    };
+
+    const ROUTE_ACCESS = {
+      login: { public: true },
+      register: { public: true },
+      guide: { public: true, roles: ['Super Admin', 'Kepala Sekolah', 'Wali Kelas'] },
+      'admin-dashboard': { roles: ['Super Admin'] },
+      'admin-users': { roles: ['Super Admin'] },
+      'admin-students': { roles: ['Super Admin'] },
+      'admin-classes': { roles: ['Super Admin'] },
+      'admin-attendance': { roles: ['Super Admin'] },
+      'admin-logs': { roles: ['Super Admin'] },
+      'principal-dashboard': { roles: ['Kepala Sekolah'] },
+      'principal-monitoring': { roles: ['Kepala Sekolah'] },
+      'principal-reports': { roles: ['Kepala Sekolah'] },
+      'homeroom-dashboard': { roles: ['Wali Kelas'] },
+      'homeroom-attendance': { roles: ['Wali Kelas', 'Super Admin'] }
+    };
+
+    const DB_SCHEMA = [
+      { sheet: 'Users', columns: ['ID', 'Nama', 'Username', 'Email', 'Password', 'Role', 'Status', 'Tanggal Registrasi'] },
+      { sheet: 'Siswa', columns: ['ID Siswa', 'NIS', 'NISN', 'Nama', 'Jenis Kelamin', 'Tanggal Lahir', 'Kelas', 'Wali Kelas'] },
+      { sheet: 'Kelas', columns: ['ID', 'Nama Kelas', 'Tingkat', 'Wali Kelas'] },
+      { sheet: 'Absensi', columns: ['ID Absensi', 'Tanggal', 'Jam', 'NIS', 'Nama Siswa', 'Kelas', 'Status', 'Keterangan', 'Input Oleh'] },
+      { sheet: 'Log Aktivitas', columns: ['ID', 'User', 'Aktivitas', 'Tanggal', 'Waktu'] }
+    ];
+
+    const GAS_FILES = {
+      'Code.gs': [
+        "const APP_NAME = 'E-Absen Digital TK JOROK TIRAM';",
+        "const SHEET_NAMES = {",
+        "  USERS: 'Users',",
+        "  SISWA: 'Siswa',",
+        "  KELAS: 'Kelas',",
+        "  ABSENSI: 'Absensi',",
+        "  LOG: 'Log Aktivitas'",
+        "};",
+        "",
+        "function doGet(e) {",
+        "  var action = (e && e.parameter && e.parameter.action) || 'health';",
+        "  if (action === 'init') return outputJson(initializeSpreadsheet());",
+        "  if (action === 'health') return outputJson({ status: true, message: 'E-Absen Digital API aktif', timestamp: new Date() });",
+        "  if (action === 'master') return outputJson(getMasterData({}));",
+        "  return outputJson({ status: false, message: 'Endpoint GET tidak dikenali' });",
+        "}",
+        "",
+        "function doPost(e) {",
+        "  var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');",
+        "  var action = body.action || '';",
+        "  var payload = body.payload || {};",
+        "",
+        "  switch (action) {",
+        "    case 'register': return outputJson(registerUser(payload));",
+        "    case 'login': return outputJson(loginUser(payload));",
+        "    case 'saveUser': return outputJson(saveUser(payload));",
+        "    case 'saveStudent': return outputJson(saveStudent(payload));",
+        "    case 'saveClass': return outputJson(saveClass(payload));",
+        "    case 'deleteRow': return outputJson(deleteRow(payload));",
+        "    case 'saveAttendance': return outputJson(saveAttendance(payload));",
+        "    case 'getMasterData': return outputJson(getMasterData(payload));",
+        "    case 'backup': return outputJson(backupSpreadsheet());",
+        "    default:",
+        "      return outputJson({ status: false, message: 'Action tidak dikenali' });",
+        "  }",
+        "}",
+        "",
+        "function outputJson(data) {",
+        "  return ContentService",
+        "    .createTextOutput(JSON.stringify(data))",
+        "    .setMimeType(ContentService.MimeType.JSON);",
+        "}"
+      ].join('\n'),
+      'Auth.gs': [
+        "function registerUser(data) {",
+        "  initializeSpreadsheet();",
+        "  var sheet = getSheetByName(SHEET_NAMES.USERS);",
+        "  var users = getObjects(sheet);",
+        "  var username = String(data.username || '').trim().toLowerCase();",
+        "  var email = String(data.email || '').trim().toLowerCase();",
+        "",
+        "  if (!data.name || !username || !email || !data.password || !data.role) {",
+        "    return { status: false, message: 'Data registrasi belum lengkap' };",
+        "  }",
+        "",
+        "  var duplicateUser = users.find(function(row) {",
+        "    return String(row.Username || '').toLowerCase() === username || String(row.Email || '').toLowerCase() === email;",
+        "  });",
+        "",
+        "  if (duplicateUser) return { status: false, message: 'Username atau email sudah digunakan' };",
+        "",
+        "  sheet.appendRow([",
+        "    Utilities.getUuid(),",
+        "    data.name,",
+        "    username,",
+        "    email,",
+        "    hashPassword(data.password),",
+        "    data.role,",
+        "    'Pending',",
+        "    new Date()",
+        "  ]);",
+        "",
+        "  logActivity(data.name, 'Registrasi akun baru sebagai ' + data.role);",
+        "  return { status: true, message: 'Registrasi berhasil. Menunggu persetujuan admin.' };",
+        "}",
+        "",
+        "function loginUser(data) {",
+        "  initializeSpreadsheet();",
+        "  var sheet = getSheetByName(SHEET_NAMES.USERS);",
+        "  var users = getObjects(sheet);",
+        "  var identity = String(data.identity || '').trim().toLowerCase();",
+        "  var passwordHash = hashPassword(data.password || '');",
+        "",
+        "  var user = users.find(function(row) {",
+        "    return (String(row.Username || '').toLowerCase() === identity || String(row.Email || '').toLowerCase() === identity) && String(row.Password || '') === passwordHash;",
+        "  });",
+        "",
+        "  if (!user) return { status: false, message: 'Username/email atau password salah' };",
+        "  if (String(user.Status || '') !== 'Active') return { status: false, message: 'Akun belum aktif atau masih menunggu approval' };",
+        "",
+        "  logActivity(user.Nama, 'Login ke sistem');",
+        "  return {",
+        "    status: true,",
+        "    message: 'Login berhasil',",
+        "    user: {",
+        "      id: user.ID,",
+        "      name: user.Nama,",
+        "      username: user.Username,",
+        "      email: user.Email,",
+        "      role: user.Role,",
+        "      status: user.Status",
+        "    }",
+        "  };",
+        "}",
+        "",
+        "function hashPassword(password) {",
+        "  var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, password);",
+        "  return digest.map(function(byte) {",
+        "    var value = byte < 0 ? byte + 256 : byte;",
+        "    var hex = value.toString(16);",
+        "    return hex.length === 1 ? '0' + hex : hex;",
+        "  }).join('');",
+        "}"
+      ].join('\n'),
+      'Database.gs': [
+        "function initializeSpreadsheet() {",
+        "  ensureSheet(SHEET_NAMES.USERS, ['ID', 'Nama', 'Username', 'Email', 'Password', 'Role', 'Status', 'Tanggal Registrasi']);",
+        "  ensureSheet(SHEET_NAMES.SISWA, ['ID Siswa', 'NIS', 'NISN', 'Nama', 'Jenis Kelamin', 'Tanggal Lahir', 'Kelas', 'Wali Kelas', 'Nomor Orang Tua']);",
+        "  ensureSheet(SHEET_NAMES.KELAS, ['ID', 'Nama Kelas', 'Tingkat', 'Wali Kelas']);",
+        "  ensureSheet(SHEET_NAMES.ABSENSI, ['ID Absensi', 'Tanggal', 'Jam', 'NIS', 'Nama Siswa', 'Kelas', 'Status', 'Keterangan', 'Input Oleh']);",
+        "  ensureSheet(SHEET_NAMES.LOG, ['ID', 'User', 'Aktivitas', 'Tanggal', 'Waktu']);",
+        "  return { status: true, message: 'Database Google Sheet siap digunakan' };",
+        "}",
+        "",
+        "function ensureSheet(name, headers) {",
+        "  var ss = SpreadsheetApp.getActiveSpreadsheet();",
+        "  var sheet = ss.getSheetByName(name);",
+        "  if (!sheet) sheet = ss.insertSheet(name);",
+        "  if (sheet.getLastRow() === 0) sheet.appendRow(headers);",
+        "  return sheet;",
+        "}",
+        "",
+        "function getSheetByName(name) {",
+        "  return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);",
+        "}",
+        "",
+        "function getObjects(sheet) {",
+        "  var values = sheet.getDataRange().getValues();",
+        "  var headers = values.shift() || [];",
+        "  return values.filter(function(row) { return row.join('') !== ''; }).map(function(row) {",
+        "    var obj = {};",
+        "    headers.forEach(function(header, index) { obj[header] = row[index]; });",
+        "    return obj;",
+        "  });",
+        "}",
+        "",
+        "function saveUser(data) {",
+        "  var sheet = getSheetByName(SHEET_NAMES.USERS);",
+        "  var rows = sheet.getDataRange().getValues();",
+        "  var foundRow = -1;",
+        "  for (var i = 1; i < rows.length; i++) {",
+        "    if (String(rows[i][0]) === String(data.id || '')) { foundRow = i + 1; break; }",
+        "  }",
+        "  var password = data.password ? hashPassword(data.password) : data.passwordHash || '';",
+        "  if (foundRow === -1) {",
+        "    sheet.appendRow([Utilities.getUuid(), data.name, data.username, data.email, password, data.role, data.status || 'Active', new Date()]);",
+        "  } else {",
+        "    sheet.getRange(foundRow, 2, 1, 6).setValues([[data.name, data.username, data.email, password || rows[foundRow - 1][4], data.role, data.status]]);",
+        "  }",
+        "  logActivity(data.actor || 'System', 'Menyimpan data pengguna ' + data.name);",
+        "  return { status: true, message: 'Data user tersimpan' };",
+        "}",
+        "",
+        "function saveStudent(data) {",
+        "  var sheet = getSheetByName(SHEET_NAMES.SISWA);",
+        "  upsertById(sheet, data.id, [data.id || Utilities.getUuid(), data.nis, data.nisn, data.name, data.gender, data.birthDate, data.className, data.homeroom, data.parentPhone]);",
+        "  logActivity(data.actor || 'System', 'Menyimpan data siswa ' + data.name);",
+        "  return { status: true, message: 'Data siswa tersimpan' };",
+        "}",
+        "",
+        "function saveClass(data) {",
+        "  var sheet = getSheetByName(SHEET_NAMES.KELAS);",
+        "  upsertById(sheet, data.id, [data.id || Utilities.getUuid(), data.name, data.level, data.homeroom]);",
+        "  logActivity(data.actor || 'System', 'Menyimpan data kelas ' + data.name);",
+        "  return { status: true, message: 'Data kelas tersimpan' };",
+        "}",
+        "",
+        "function upsertById(sheet, id, values) {",
+        "  var data = sheet.getDataRange().getValues();",
+        "  var targetRow = -1;",
+        "  for (var i = 1; i < data.length; i++) {",
+        "    if (String(data[i][0]) === String(id || '')) { targetRow = i + 1; break; }",
+        "  }",
+        "  if (targetRow === -1) sheet.appendRow(values);",
+        "  else sheet.getRange(targetRow, 1, 1, values.length).setValues([values]);",
+        "}",
+        "",
+        "function deleteRow(payload) {",
+        "  var sheet = getSheetByName(payload.sheetName);",
+        "  var data = sheet.getDataRange().getValues();",
+        "  for (var i = 1; i < data.length; i++) {",
+        "    if (String(data[i][0]) === String(payload.id)) {",
+        "      sheet.deleteRow(i + 1);",
+        "      logActivity(payload.actor || 'System', 'Menghapus data pada sheet ' + payload.sheetName);",
+        "      return { status: true, message: 'Data berhasil dihapus' };",
+        "    }",
+        "  }",
+        "  return { status: false, message: 'Data tidak ditemukan' };",
+        "}",
+        "",
+        "function logActivity(user, activity) {",
+        "  var sheet = getSheetByName(SHEET_NAMES.LOG);",
+        "  var now = new Date();",
+        "  sheet.appendRow([Utilities.getUuid(), user, activity, Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy-MM-dd'), Utilities.formatDate(now, Session.getScriptTimeZone(), 'HH:mm:ss')]);",
+        "}"
+      ].join('\n'),
+      'Absensi.gs': [
+        "function saveAttendance(payload) {",
+        "  initializeSpreadsheet();",
+        "  var sheet = getSheetByName(SHEET_NAMES.ABSENSI);",
+        "  var data = sheet.getDataRange().getValues();",
+        "",
+        "  (payload.records || []).forEach(function(item) {",
+        "    var foundRow = -1;",
+        "    for (var i = 1; i < data.length; i++) {",
+        "      if (String(data[i][1]) === String(payload.date) && String(data[i][3]) === String(item.nis)) {",
+        "        foundRow = i + 1;",
+        "        break;",
+        "      }",
+        "    }",
+        "",
+        "    var rowValues = [",
+        "      item.id || Utilities.getUuid(),",
+        "      payload.date,",
+        "      item.time || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'HH:mm:ss'),",
+        "      item.nis,",
+        "      item.name,",
+        "      payload.className,",
+        "      item.status,",
+        "      item.note || '',",
+        "      payload.inputBy || 'System'",
+        "    ];",
+        "",
+        "    if (foundRow === -1) {",
+        "      sheet.appendRow(rowValues);",
+        "    } else {",
+        "      sheet.getRange(foundRow, 1, 1, rowValues.length).setValues([rowValues]);",
+        "    }",
+        "  });",
+        "",
+        "  logActivity(payload.inputBy || 'System', 'Menyimpan absensi kelas ' + payload.className + ' tanggal ' + payload.date);",
+        "  return { status: true, message: 'Absensi berhasil disimpan', total: (payload.records || []).length };",
+        "}",
+        "",
+        "function getMasterData() {",
+        "  initializeSpreadsheet();",
+        "  return {",
+        "    status: true,",
+        "    data: {",
+        "      users: getObjects(getSheetByName(SHEET_NAMES.USERS)),",
+        "      students: getObjects(getSheetByName(SHEET_NAMES.SISWA)),",
+        "      classes: getObjects(getSheetByName(SHEET_NAMES.KELAS)),",
+        "      attendance: getObjects(getSheetByName(SHEET_NAMES.ABSENSI)),",
+        "      logs: getObjects(getSheetByName(SHEET_NAMES.LOG))",
+        "    }",
+        "  };",
+        "}",
+        "",
+        "function backupSpreadsheet() {",
+        "  var ss = SpreadsheetApp.getActiveSpreadsheet();",
+        "  var file = DriveApp.getFileById(ss.getId());",
+        "  file.makeCopy('Backup E-Absen ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd_HHmmss'));",
+        "  return { status: true, message: 'Backup spreadsheet ke Google Drive berhasil dibuat' };",
+        "}"
+      ].join('\n')
+    };
+
+    let state = null;
+    let ui = {
+      rekapDate: today(),
+      rekapClass: '',
+      rekapStudent: '',
+      rekapStatus: '',
+      attendanceDate: today(),
+      attendanceClass: '',
+      reportMonth: today().slice(0, 7),
+      monitoringRange: 'weekly'
+    };
+    let tempUserPhoto = '';
+    let tempProfilePhoto = '';
+    let proofDrafts = {};
+    let activeQrStudent = null;
+    let qrDownloadDataUrl = '';
+    let html5Scanner = null;
+    let chartRegistry = {};
+    let dataTableRegistry = {};
+    let globalEventsBound = false;
+
+    const publicApp = document.getElementById('publicApp');
+    const appShell = document.getElementById('appShell');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    const topbar = document.getElementById('topbar');
+    const mainContent = document.getElementById('mainContent');
+
+    function uid(prefix = 'ID') {
+      return `${prefix}-${Math.random().toString(36).slice(2, 8)}-${Date.now().toString(36)}`;
+    }
+
+    function today() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function currentTime() {
+      return new Date().toLocaleTimeString('id-ID', { hour12: false });
+    }
+
+    function formatDateID(value) {
+      if (!value) return '-';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value;
+      return new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }).format(date);
+    }
+
+    function formatDateTimeID(value) {
+      if (!value) return '-';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value;
+      return new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+    }
+
+    function escapeHtml(value = '') {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char]));
+    }
+
+    function getState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getSession() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function setSession(userId) {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ userId, loginAt: new Date().toISOString() }));
+    }
+
+    function clearSession() {
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+
+    async function hashPassword(text) {
+      try {
+        if (window.crypto?.subtle) {
+          const data = new TextEncoder().encode(text);
+          const buffer = await crypto.subtle.digest('SHA-256', data);
+          return Array.from(new Uint8Array(buffer)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (error) {}
+      return btoa(unescape(encodeURIComponent(text)));
+    }
+
+    function getCurrentUser() {
+      const session = getSession();
+      if (!session) return null;
+      return state.users.find((user) => user.id === session.userId) || null;
+    }
+
+    function getDefaultRoute(role) {
+      if (role === 'Super Admin') return 'admin-dashboard';
+      if (role === 'Kepala Sekolah') return 'principal-dashboard';
+      return 'homeroom-dashboard';
+    }
+
+    function getRoute() {
+      return (window.location.hash || '#login').replace('#', '') || 'login';
+    }
+
+    function canAccessRoute(route, user) {
+      const meta = ROUTE_ACCESS[route];
+      if (!meta) return false;
+      if (meta.public) return true;
+      if (!user) return false;
+      return (meta.roles || []).includes(user.role);
+    }
+
+    function getStatusClass(status) {
+      const map = {
+        Active: 'badge-soft badge-soft-success',
+        Pending: 'badge-soft badge-soft-warning',
+        Inactive: 'badge-soft badge-soft-dark',
+        Hadir: 'badge-soft badge-soft-success',
+        Izin: 'badge-soft badge-soft-warning',
+        Sakit: 'badge-soft badge-soft-info',
+        Alpha: 'badge-soft badge-soft-danger',
+        Validated: 'badge-soft badge-soft-success',
+        Unvalidated: 'badge-soft badge-soft-warning'
+      };
+      return map[status] || 'badge-soft badge-soft-primary';
+    }
+
+    function notify(title, text = '', icon = 'success') {
+      return Swal.fire({
+        title,
+        text,
+        icon,
+        confirmButtonColor: '#0d6efd'
+      });
+    }
+
+    function toast(title, icon = 'success') {
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 2200,
+        timerProgressBar: true,
+        icon,
+        title
+      });
+    }
+
+    function avatarHtml(user, size = '') {
+      const classes = size === 'lg' ? 'avatar avatar-lg' : 'avatar';
+      if (user?.photo) return `<img src="${user.photo}" alt="${escapeHtml(user.name)}" class="${classes}">`;
+      const label = user?.name ? user.name.charAt(0).toUpperCase() : 'U';
+      return `<div class="${classes}">${escapeHtml(label)}</div>`;
+    }
+
+    function logActivity(userName, activity) {
+      state.logs.push({
+        id: uid('LOG'),
+        user: userName,
+        activity,
+        date: today(),
+        time: currentTime(),
+        createdAt: new Date().toISOString()
+      });
+      saveState();
+    }
+
+    function userClassForHomeroom(user) {
+      return user?.assignedClass || state.classes.find((item) => item.homeroom === user?.name)?.name || '';
+    }
+
+    function getAttendanceRecords(date = '', className = '') {
+      return state.attendance.filter((item) => (!date || item.date === date) && (!className || item.className === className));
+    }
+
+    function getAttendanceByNisDate(nis, date) {
+      return state.attendance.find((item) => item.nis === nis && item.date === date) || null;
+    }
+
+    function getTodayAttendance() {
+      return state.attendance.filter((item) => item.date === today());
+    }
+
+    function calculatePresencePercentage(date = today(), className = '') {
+      const records = getAttendanceRecords(date, className);
+      const totalStudents = className ? state.students.filter((s) => s.className === className).length : state.students.length;
+      if (!totalStudents) return 0;
+      const hadir = records.filter((record) => record.status === 'Hadir').length;
+      return Math.round((hadir / totalStudents) * 100);
+    }
+
+    function summarizeAttendance(records) {
+      return {
+        hadir: records.filter((r) => r.status === 'Hadir').length,
+        izin: records.filter((r) => r.status === 'Izin').length,
+        sakit: records.filter((r) => r.status === 'Sakit').length,
+        alpha: records.filter((r) => r.status === 'Alpha').length
+      };
+    }
+
+    function groupedReports() {
+      const groups = {};
+      state.attendance.forEach((item) => {
+        const key = `${item.date}__${item.className}`;
+        if (!groups[key]) groups[key] = { date: item.date, className: item.className, records: [] };
+        groups[key].records.push(item);
+      });
+      return Object.values(groups).sort((a, b) => `${b.date}${b.className}`.localeCompare(`${a.date}${a.className}`));
+    }
+
+    function getReportValidation(date, className) {
+      return state.validations.find((item) => item.date === date && item.className === className) || null;
+    }
+
+    function reportRow(report) {
+      const classStudents = state.students.filter((student) => student.className === report.className).length;
+      const summary = summarizeAttendance(report.records);
+      const validation = getReportValidation(report.date, report.className);
+      return {
+        date: report.date,
+        className: report.className,
+        totalStudents: classStudents,
+        recorded: report.records.length,
+        hadir: summary.hadir,
+        presentase: classStudents ? Math.round((summary.hadir / classStudents) * 100) : 0,
+        validation
+      };
+    }
+
+    function weeklyTrendData(className = '') {
+      const labels = [];
+      const hadir = [];
+      const alpha = [];
+      for (let i = 6; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        const key = date.toISOString().slice(0, 10);
+        const records = getAttendanceRecords(key, className);
+        const summary = summarizeAttendance(records);
+        labels.push(new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short' }).format(date));
+        hadir.push(summary.hadir);
+        alpha.push(summary.alpha);
+      }
+      return { labels, hadir, alpha };
+    }
+
+    function monthlyTrendData(className = '') {
+      const labels = [];
+      const values = [];
+      for (let i = 29; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        const key = date.toISOString().slice(0, 10);
+        const records = getAttendanceRecords(key, className);
+        labels.push(new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short' }).format(date));
+        values.push(records.filter((item) => item.status === 'Hadir').length);
+      }
+      return { labels, values };
+    }
+
+    function semesterTrendData(className = '') {
+      const labels = [];
+      const values = [];
+      for (let i = 5; i >= 0; i--) {
+        const date = new Date();
+        date.setMonth(date.getMonth() - i, 1);
+        const monthKey = date.toISOString().slice(0, 7);
+        const records = state.attendance.filter((item) => item.date.startsWith(monthKey) && (!className || item.className === className));
+        const summary = summarizeAttendance(records);
+        const total = records.length || 1;
+        labels.push(new Intl.DateTimeFormat('id-ID', { month: 'short', year: 'numeric' }).format(date));
+        values.push(Math.round((summary.hadir / total) * 100));
+      }
+      return { labels, values };
+    }
+
+    function classSummaryData() {
+      return state.classes.map((kelas) => {
+        const students = state.students.filter((item) => item.className === kelas.name);
+        const records = getAttendanceRecords(today(), kelas.name);
+        const hadir = records.filter((item) => item.status === 'Hadir').length;
+        return {
+          className: kelas.name,
+          totalStudents: students.length,
+          hadir,
+          presentase: students.length ? Math.round((hadir / students.length) * 100) : 0,
+          homeroom: kelas.homeroom
+        };
+      });
+    }
+
+    function statusDistribution(records) {
+      const summary = summarizeAttendance(records);
+      return [summary.hadir, summary.izin, summary.sakit, summary.alpha];
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `backup-eabsen-${today()}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      logActivity(getCurrentUser()?.name || 'System', 'Membuat backup JSON lokal');
+      toast('Backup JSON berhasil diunduh');
+    }
+
+    function exportToExcel(fileName, rows) {
+      const worksheet = XLSX.utils.json_to_sheet(rows);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Data');
+      XLSX.writeFile(workbook, fileName);
+    }
+
+    function exportToPDF(title, head, body, fileName) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape' });
+      doc.setFontSize(16);
+      doc.text(title, 14, 14);
+      doc.setFontSize(10);
+      doc.text(`Generated: ${new Date().toLocaleString('id-ID')}`, 14, 21);
+      doc.autoTable({ startY: 28, head: [head], body, theme: 'grid', styles: { fontSize: 8 } });
+      doc.save(fileName);
+    }
+
+    function downloadCanvasDataUrl(dataUrl, fileName) {
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = fileName;
+      link.click();
+    }
+
+    function destroyCharts() {
+      Object.values(chartRegistry).forEach((chart) => {
+        try { chart.destroy(); } catch (error) {}
+      });
+      chartRegistry = {};
+    }
+
+    function destroyTables() {
+      Object.values(dataTableRegistry).forEach((table) => {
+        try { table.destroy(); } catch (error) {}
+      });
+      dataTableRegistry = {};
+    }
+
+    function hydrateTables() {
+      destroyTables();
+      if (!window.DataTable) return;
+      document.querySelectorAll('[data-datatable="true"]').forEach((table) => {
+        if (!table.id) table.id = uid('table');
+        dataTableRegistry[table.id] = new DataTable(`#${table.id}`, {
+          pageLength: 10,
+          lengthMenu: [10, 25, 50, 100],
+          ordering: true,
+          searching: true,
+          paging: true,
+          info: true,
+          language: {
+            search: '',
+            searchPlaceholder: 'Search...',
+            lengthMenu: '_MENU_ rows per page',
+            info: 'Showing _START_ to _END_ of _TOTAL_ rows',
+            infoEmpty: 'Showing 0 to 0 of 0 rows',
+            infoFiltered: '(filtered from _MAX_ total rows)',
+            zeroRecords: 'No matching records found',
+            emptyTable: 'No data available in table',
+            paginate: { first: '«', last: '»', previous: '‹', next: '›' },
+            aria: {
+              sortAscending: ': activate to sort column ascending',
+              sortDescending: ': activate to sort column descending'
+            }
+          },
+          dom: "<'row align-items-center g-2 mb-3'<'col-12 col-md-6'l><'col-12 col-md-6'f>>" +
+               "<'row'<'col-12'tr>>" +
+               "<'row align-items-center g-2 mt-3'<'col-12 col-md-6'i><'col-12 col-md-6 d-flex justify-content-md-end'p>>"
+        });
+      });
+    }
+
+    function setTheme(enabled) {
+      state.settings.darkMode = enabled;
+      document.body.classList.toggle('dark-mode', enabled);
+      saveState();
+      const switcher = document.getElementById('settingsDarkMode');
+      if (switcher) switcher.checked = enabled;
+    }
+
+    function currentConnectionBadge() {
+      if (state.settings.appScriptUrl) return '<span class="soft-badge"><i class="fa-solid fa-cloud me-2"></i>Apps Script URL Tersimpan</span>';
+      return '<span class="soft-badge"><i class="fa-solid fa-hard-drive me-2"></i>Mode Demo Lokal</span>';
+    }
+
+    async function initializeState() {
+      state = getState();
+      if (state) {
+        if (!state.settings.schoolName || state.settings.schoolName === 'E-Absen Digital Sekolah') {
+          state.settings.schoolName = SCHOOL_NAME;
+          saveState();
+        }
+        document.body.classList.toggle('dark-mode', !!state.settings?.darkMode);
+        return;
+      }
+
+      const users = [
+        {
+          id: uid('USR'),
+          name: 'Admin TK Jorok Tiram',
+          username: 'superadmin',
+          email: 'admin@tkjoroktiram.sch.id',
+          phone: '081234567890',
+          passwordHash: await hashPassword('admin123'),
+          role: 'Super Admin',
+          status: 'Active',
+          registeredAt: new Date().toISOString(),
+          approvedBy: 'System',
+          assignedClass: '',
+          photo: ''
+        }
+      ];
+
+      const classes = [];
+      const students = [];
+      const attendance = [];
+
+      state = {
+        settings: {
+          schoolName: SCHOOL_NAME,
+          appScriptUrl: '',
+          darkMode: false
+        },
+        users,
+        students,
+        classes,
+        attendance,
+        logs: [
+          { id: uid('LOG'), user: 'System', activity: `Inisialisasi aplikasi demo E-Absen Digital ${SCHOOL_NAME}`, date: today(), time: currentTime(), createdAt: new Date().toISOString() }
+        ],
+        validations: []
+      };
+
+      saveState();
+      document.body.classList.remove('dark-mode');
+    }
+
+    function metricCard(icon, label, value, note) {
+      return `
+        <div class="col-12 col-md-6 col-xl-3">
+          <div class="stat-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start gap-3 h-100 position-relative" style="z-index:1;">
+              <div>
+                <div class="text-muted small mb-2">${label}</div>
+                <div class="fs-3 fw-bold mb-2">${value}</div>
+                <div class="small text-muted">${note}</div>
+              </div>
+              <div class="stat-icon"><i class="${icon}"></i></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function sectionHeader(title, subtitle, actions = '') {
+      return `
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 mb-4">
+          <div>
+            <h2 class="h3 fw-bold mb-1">${title}</h2>
+            <p class="text-muted mb-0">${subtitle}</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">${actions}</div>
+        </div>
+      `;
+    }
+
+    function renderPublicView(route) {
+      const loginActive = route !== 'register';
+      const guideSection = route === 'guide' ? `<div class="container py-5">${buildGuideContent(false)}</div>` : '';
+      publicApp.innerHTML = `
+        <section class="public-hero py-4 py-lg-5">
+          <div class="container py-2 py-lg-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <div class="d-flex align-items-center gap-3">
+                <div class="avatar"><i class="fa-solid fa-school"></i></div>
+                <div>
+                  <div class="fw-bold fs-5">${escapeHtml(state.settings.schoolName)}</div>
+                  <div class="small text-muted">Modern School Attendance SaaS Interface</div>
+                </div>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-light rounded-pill px-3" data-action="toggle-theme-public">
+                  <i class="fa-solid ${state.settings.darkMode ? 'fa-sun' : 'fa-moon'} me-2"></i>${state.settings.darkMode ? 'Light' : 'Dark'}
+                </button>
+                <a href="#guide" class="btn btn-outline-primary rounded-pill px-3"><i class="fa-solid fa-book-open me-2"></i>Panduan</a>
+              </div>
+            </div>
+
+            <div class="row g-4 align-items-center">
+              <div class="col-lg-7">
+                <div class="brand-gradient rounded-5 p-4 p-lg-5 shadow-lg position-relative overflow-hidden">
+                  <div class="hero-badge mb-3 text-white bg-white bg-opacity-10 border border-white border-opacity-25">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Multi Role • QR Attendance • Google Sheet Ready
+                  </div>
+                  <h1 class="display-5 fw-bold mb-3">Aplikasi E-Absen Digital sekolah yang modern, responsif, dan siap dihubungkan ke Google Apps Script.</h1>
+                  <p class="lead opacity-75 mb-4">Mencakup registrasi user, approval akun, dashboard Super Admin, Kepala Sekolah, Wali Kelas, rekap absensi, grafik, export PDF/Excel, dark mode, QR scan, audit log, dan panduan deploy profesional.</p>
+                  <div class="d-flex flex-wrap gap-2 mb-4">
+                    <span class="feature-chip">Bootstrap 5</span>
+                    <span class="feature-chip">SweetAlert2</span>
+                    <span class="feature-chip">Chart.js</span>
+                    <span class="feature-chip">DataTables</span>
+                    <span class="feature-chip">Google Apps Script</span>
+                    <span class="feature-chip">Google Sheets Database</span>
+                  </div>
+                  <div class="row g-3">
+                    <div class="col-6 col-md-3"><div class="mini-metric text-dark"><div class="small text-muted">Total User</div><div class="fs-4 fw-bold">${state.users.length}</div></div></div>
+                    <div class="col-6 col-md-3"><div class="mini-metric text-dark"><div class="small text-muted">Total Siswa</div><div class="fs-4 fw-bold">${state.students.length}</div></div></div>
+                    <div class="col-6 col-md-3"><div class="mini-metric text-dark"><div class="small text-muted">Total Kelas</div><div class="fs-4 fw-bold">${state.classes.length}</div></div></div>
+                    <div class="col-6 col-md-3"><div class="mini-metric text-dark"><div class="small text-muted">Hadir Hari Ini</div><div class="fs-4 fw-bold">${getTodayAttendance().filter((item) => item.status === 'Hadir').length}</div></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-5">
+                <div class="glass-card p-4 p-lg-5">
+                  <ul class="nav nav-pills gap-2 mb-4">
+                    <li class="nav-item flex-fill"><a class="nav-link rounded-pill text-center ${loginActive ? 'active' : ''}" href="#login">Login</a></li>
+                    <li class="nav-item flex-fill"><a class="nav-link rounded-pill text-center ${!loginActive ? 'active' : ''}" href="#register">Registrasi</a></li>
+                  </ul>
+
+                  ${loginActive ? `
+                    <form id="loginForm" class="row g-3">
+                      <div class="col-12">
+                        <label class="form-label">Username atau Email</label>
+                        <div class="input-group">
+                          <span class="input-group-text"><i class="fa-solid fa-user"></i></span>
+                          <input type="text" id="loginIdentity" class="form-control" placeholder="Masukkan username/email" required>
+                        </div>
+                      </div>
+                      <div class="col-12">
+                        <label class="form-label">Password</label>
+                        <div class="input-group">
+                          <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+                          <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan password" required>
+                        </div>
+                      </div>
+                      <div class="col-12 d-flex justify-content-between align-items-center">
+                        <div class="small text-muted">Akun harus aktif dan sudah di-approve admin.</div>
+                        <button type="button" class="btn btn-link p-0" data-action="forgot-password">Lupa password?</button>
+                      </div>
+                      <div class="col-12 d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill"><i class="fa-solid fa-right-to-bracket me-2"></i>Masuk ke Sistem</button>
+                      </div>
+                    </form>
+                  ` : `
+                    <form id="registerForm" class="row g-3">
+                      <div class="col-12">
+                        <label class="form-label">Nama Lengkap</label>
+                        <input type="text" id="regName" class="form-control" placeholder="Contoh: Nama Lengkap, S.Pd.AUD" required>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label">Username</label>
+                        <input type="text" id="regUsername" class="form-control" placeholder="contoh: wali.a" required>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="regEmail" class="form-control" placeholder="nama@tkjoroktiram.sch.id" required>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label">Nomor HP</label>
+                        <input type="text" id="regPhone" class="form-control" placeholder="08xxxxxxxxxx" required>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label">Role/Jabatan</label>
+                        <select id="regRole" class="form-select" required>
+                          <option value="Super Admin">Super Admin</option>
+                          <option value="Kepala Sekolah">Kepala Sekolah</option>
+                          <option value="Wali Kelas">Wali Kelas</option>
+                        </select>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="regPassword" class="form-control" required>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label">Konfirmasi Password</label>
+                        <input type="password" id="regPasswordConfirm" class="form-control" required>
+                      </div>
+                      <div class="col-12 d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill"><i class="fa-solid fa-user-plus me-2"></i>Daftar Sekarang</button>
+                      </div>
+                    </form>
+                  `}
+
+                  <hr class="my-4">
+                  <div class="small text-muted">
+                    <i class="fa-solid fa-shield-halved me-2"></i>
+                    Masuk menggunakan akun resmi yang sudah diaktifkan oleh Super Admin. Pendaftaran akun baru akan masuk status <strong>Pending</strong> dan menunggu persetujuan.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          ${guideSection}
+        </section>
+      `;
+    }
+
+    function sidebarMenu(user, route) {
+      const items = user.role === 'Super Admin'
+        ? [
+            ['admin-dashboard', 'fa-solid fa-chart-pie', 'Dashboard'],
+            ['admin-users', 'fa-solid fa-users-gear', 'Manajemen User'],
+            ['admin-students', 'fa-solid fa-user-graduate', 'Data Siswa'],
+            ['admin-classes', 'fa-solid fa-chalkboard-user', 'Data Kelas'],
+            ['admin-attendance', 'fa-solid fa-clipboard-check', 'Rekap Absensi'],
+            ['homeroom-attendance', 'fa-solid fa-qrcode', 'Absensi Manual & QR'],
+            ['admin-logs', 'fa-solid fa-file-shield', 'Audit Log'],
+            ['guide', 'fa-solid fa-book-open', 'Panduan Deploy']
+          ]
+        : user.role === 'Kepala Sekolah'
+        ? [
+            ['principal-dashboard', 'fa-solid fa-chart-line', 'Dashboard'],
+            ['principal-monitoring', 'fa-solid fa-eye', 'Monitoring Absensi'],
+            ['principal-reports', 'fa-solid fa-file-export', 'Laporan'],
+            ['guide', 'fa-solid fa-book-open', 'Panduan Deploy']
+          ]
+        : [
+            ['homeroom-dashboard', 'fa-solid fa-gauge-high', 'Dashboard'],
+            ['homeroom-attendance', 'fa-solid fa-clipboard-user', 'Kelola Absensi'],
+            ['guide', 'fa-solid fa-book-open', 'Panduan Deploy']
+          ];
+
+      return `
+        <div class="d-flex align-items-center gap-3 mb-4 p-2">
+          <div class="avatar"><i class="fa-solid fa-school"></i></div>
+          <div>
+            <div class="fw-bold">${escapeHtml(state.settings.schoolName)}</div>
+            <div class="small text-white-50">v${APP_VERSION}</div>
+          </div>
+        </div>
+        <div class="rounded-4 p-3 mb-4" style="background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.12);">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            ${avatarHtml(user)}
+            <div>
+              <div class="fw-semibold">${escapeHtml(user.name)}</div>
+              <div class="small text-white-50">${escapeHtml(user.role)}</div>
+            </div>
+          </div>
+          ${userClassForHomeroom(user) ? `<div class="small text-white-50"><i class="fa-solid fa-layer-group me-2"></i>${escapeHtml(userClassForHomeroom(user))}</div>` : ''}
+        </div>
+        <div class="small text-uppercase text-white-50 fw-semibold px-3 mb-2">Menu Utama</div>
+        <nav class="nav flex-column gap-1 mb-4">
+          ${items.map(([href, icon, label]) => `<a href="#${href}" class="nav-link ${route === href ? 'active' : ''}"><i class="${icon}"></i><span>${label}</span></a>`).join('')}
+        </nav>
+        <div class="rounded-4 p-3 mt-auto" style="background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);">
+          <div class="small text-white-50 mb-2">Status Integrasi</div>
+          <div class="fw-semibold mb-3">${state.settings.appScriptUrl ? 'Google Apps Script siap dihubungkan' : 'Mode demo lokal aktif'}</div>
+          <button class="btn btn-light btn-sm rounded-pill w-100" data-action="open-settings-modal"><i class="fa-solid fa-sliders me-2"></i>Pengaturan</button>
+        </div>
+      `;
+    }
+
+    function renderTopbar(user, route) {
+      topbar.innerHTML = `
+        <div class="container-fluid py-3 px-3 px-lg-4">
+          <div class="d-flex align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+              <button class="btn btn-light rounded-3" data-action="toggle-sidebar" title="Buka/Tutup Sidebar" aria-label="Buka/Tutup Sidebar"><i class="fa-solid fa-bars"></i></button>
+              <div>
+                <div class="small text-muted">${currentConnectionBadge()}</div>
+                <h1 class="h4 fw-bold mb-0 mt-1">${ROUTE_TITLES[route] || 'E-Absen Digital'}</h1>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 gap-lg-3">
+              <button class="btn btn-light rounded-pill px-3" data-action="toggle-theme">
+                <i class="fa-solid ${state.settings.darkMode ? 'fa-sun' : 'fa-moon'} me-2"></i>${state.settings.darkMode ? 'Light' : 'Dark'}
+              </button>
+              <button class="btn btn-outline-primary rounded-pill px-3" data-action="open-profile-modal"><i class="fa-solid fa-user-gear me-2"></i>Profil</button>
+              <button class="btn btn-primary rounded-pill px-3" data-action="logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</button>
+            </div>
+          </div>
+        </div>
+      `;
+      sidebar.innerHTML = sidebarMenu(user, route);
+    }
+
+    function renderShell(route, user) {
+      publicApp.classList.add('d-none');
+      appShell.classList.remove('d-none');
+      renderTopbar(user, route);
+      renderView(route, user);
+    }
+
+    function buildLatestLogsTable(limit = 8) {
+      const rows = [...state.logs].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')).slice(0, limit);
+      return rows.length ? rows.map((item) => `
+        <tr>
+          <td>${escapeHtml(item.user)}</td>
+          <td>${escapeHtml(item.activity)}</td>
+          <td>${formatDateID(item.date)}</td>
+          <td>${escapeHtml(item.time)}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="4" class="text-center text-muted">Belum ada log aktivitas.</td></tr>';
+    }
+
+    function renderAdminDashboard() {
+      const todayRecords = getTodayAttendance();
+      const pendingUsers = state.users.filter((user) => user.status === 'Pending').length;
+      const presence = calculatePresencePercentage(today());
+      return `
+        ${sectionHeader('Dashboard Super Admin', 'Ringkasan seluruh aktivitas absensi sekolah dan master data.', `
+          <button class="btn btn-outline-primary rounded-pill" data-action="open-settings-modal"><i class="fa-solid fa-cloud-arrow-up me-2"></i>Konfigurasi GAS</button>
+          <button class="btn btn-primary rounded-pill" data-action="backup-json"><i class="fa-solid fa-database me-2"></i>Backup Data</button>
+        `)}
+        <div class="row g-3 mb-4">
+          ${metricCard('fa-solid fa-users', 'Total Pengguna', state.users.length, `${pendingUsers} akun menunggu approval`) }
+          ${metricCard('fa-solid fa-user-graduate', 'Total Siswa', state.students.length, 'Sinkronkan dengan Google Sheet / import Excel') }
+          ${metricCard('fa-solid fa-school', 'Total Kelas', state.classes.length, 'Data kelas aktif sekolah') }
+          ${metricCard('fa-solid fa-clipboard-check', 'Absensi Hari Ini', todayRecords.length, `${presence}% tingkat kehadiran`) }
+        </div>
+        <div class="row g-4 mb-4">
+          <div class="col-xl-8">
+            <div class="section-card p-4 h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <div class="section-title">Trend Kehadiran Mingguan</div>
+                  <div class="text-muted small">Perbandingan status Hadir dan Alpha selama 7 hari terakhir.</div>
+                </div>
+              </div>
+              <canvas id="adminWeeklyChart" height="110"></canvas>
+            </div>
+          </div>
+          <div class="col-xl-4">
+            <div class="section-card p-4 h-100">
+              <div class="section-title mb-1">Distribusi Status Hari Ini</div>
+              <div class="text-muted small mb-3">Visualisasi status absensi sekolah hari ini.</div>
+              <canvas id="adminStatusChart" height="250"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="row g-4">
+          <div class="col-xl-7">
+            <div class="section-card p-4 h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <div class="section-title">Pending Approval Akun</div>
+                  <div class="text-muted small">Akun yang baru registrasi dan menunggu aktivasi admin.</div>
+                </div>
+                <a href="#admin-users" class="btn btn-outline-primary rounded-pill btn-sm">Kelola User</a>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead><tr><th>Nama</th><th>Username</th><th>Role</th><th>Status</th></tr></thead>
+                  <tbody>
+                    ${state.users.filter((user) => user.status === 'Pending').slice(0, 5).map((user) => `
+                      <tr>
+                        <td>${escapeHtml(user.name)}</td>
+                        <td>${escapeHtml(user.username)}</td>
+                        <td>${escapeHtml(user.role)}</td>
+                        <td><span class="${getStatusClass(user.status)}">${user.status}</span></td>
+                      </tr>`).join('') || '<tr><td colspan="4" class="text-center text-muted">Tidak ada akun pending.</td></tr>'}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-xl-5">
+            <div class="section-card p-4 h-100">
+              <div class="section-title mb-1">Aktivitas Terbaru</div>
+              <div class="text-muted small mb-3">Audit log singkat untuk pemantauan sistem.</div>
+              <div class="table-responsive">
+                <table class="table table-sm table-borderless align-middle mb-0">
+                  <thead><tr><th>User</th><th>Aktivitas</th><th>Tanggal</th><th>Waktu</th></tr></thead>
+                  <tbody>${buildLatestLogsTable(6)}</tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderUsersPage() {
+      const activeCount = state.users.filter((user) => user.status === 'Active').length;
+      const pendingCount = state.users.filter((user) => user.status === 'Pending').length;
+      const inactiveCount = state.users.filter((user) => user.status === 'Inactive').length;
+      return `
+        ${sectionHeader('Manajemen User', 'Kelola akun pengguna, approval, hak akses, reset password, dan status akun.', `
+          <button class="btn btn-outline-primary rounded-pill" data-action="export-users"><i class="fa-solid fa-file-excel me-2"></i>Export Excel</button>
+          <button class="btn btn-primary rounded-pill" data-action="open-user-modal"><i class="fa-solid fa-plus me-2"></i>Tambah User</button>
+        `)}
+        <div class="row g-3 mb-4">
+          ${metricCard('fa-solid fa-user-check', 'Akun Aktif', activeCount, 'Dapat login ke sistem')}
+          ${metricCard('fa-solid fa-user-clock', 'Pending Approval', pendingCount, 'Menunggu persetujuan admin')}
+          ${metricCard('fa-solid fa-user-slash', 'Akun Nonaktif', inactiveCount, 'Tidak bisa login')}
+          ${metricCard('fa-solid fa-user-shield', 'Role Tercatat', 3, 'Super Admin, Kepala Sekolah, Wali Kelas')}
+        </div>
+        <div class="section-card p-4">
+          <div class="table-responsive">
+            <table id="usersTable" data-datatable="true" class="table table-striped table-hover align-middle w-100">
+              <thead>
+                <tr>
+                  <th>Pengguna</th>
+                  <th>Kontak</th>
+                  <th>Role</th>
+                  <th>Kelas</th>
+                  <th>Status</th>
+                  <th>Registrasi</th>
+                  <th width="160">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.users.map((user) => `
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        ${avatarHtml(user)}
+                        <div>
+                          <div class="fw-semibold">${escapeHtml(user.name)}</div>
+                          <div class="small text-muted">@${escapeHtml(user.username)}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div>${escapeHtml(user.email)}</div>
+                      <div class="small text-muted">${escapeHtml(user.phone || '-')}</div>
+                    </td>
+                    <td>${escapeHtml(user.role)}</td>
+                    <td>${escapeHtml(user.assignedClass || '-')}</td>
+                    <td><span class="${getStatusClass(user.status)}">${user.status}</span></td>
+                    <td>${formatDateTimeID(user.registeredAt)}</td>
+                    <td>
+                      <div class="d-flex flex-wrap gap-1">
+                        ${user.status === 'Pending' ? `<button class="action-btn" title="Approve" data-action="approve-user" data-id="${user.id}"><i class="fa-solid fa-check"></i></button>` : ''}
+                        <button class="action-btn" title="Edit" data-action="edit-user" data-id="${user.id}"><i class="fa-solid fa-pen"></i></button>
+                        <button class="action-btn" title="Reset Password" data-action="reset-password" data-id="${user.id}"><i class="fa-solid fa-key"></i></button>
+                        <button class="action-btn" title="Aktif / Nonaktif" data-action="toggle-user-status" data-id="${user.id}"><i class="fa-solid fa-power-off"></i></button>
+                        <button class="action-btn" title="Hapus" data-action="delete-user" data-id="${user.id}"><i class="fa-solid fa-trash"></i></button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudentsPage() {
+      return `
+        ${sectionHeader('Data Siswa', 'CRUD data siswa lengkap, import dari Excel, export, QR code otomatis, dan notifikasi WhatsApp.', `
+          <input type="file" id="studentImportInput" class="d-none" accept=".xlsx,.xls">
+          <button class="btn btn-outline-secondary rounded-pill" data-action="generate-all-qr"><i class="fa-solid fa-qrcode me-2"></i>Generate QR Semua Siswa</button>
+          <button class="btn btn-outline-primary rounded-pill" data-action="import-students"><i class="fa-solid fa-file-import me-2"></i>Import Excel</button>
+          <button class="btn btn-outline-primary rounded-pill" data-action="export-students"><i class="fa-solid fa-file-excel me-2"></i>Export Excel</button>
+          <button class="btn btn-primary rounded-pill" data-action="open-student-modal"><i class="fa-solid fa-plus me-2"></i>Tambah Siswa</button>
+        `)}
+        <div class="alert alert-info rounded-4 border-0 mb-4 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-circle-info"></i>
+          <div class="small mb-0">QR Code otomatis dibuat saat menambah siswa baru. Gunakan tombol <strong>Generate QR Semua Siswa</strong> untuk backfill siswa lama yang belum memiliki QR.</div>
+        </div>
+        <div class="section-card p-4">
+          <div class="table-responsive">
+            <table id="studentsTable" data-datatable="true" class="table table-striped table-hover align-middle w-100">
+              <thead>
+                <tr>
+                  <th>NIS/NISN</th>
+                  <th>Nama Siswa</th>
+                  <th>JK</th>
+                  <th>TTL</th>
+                  <th>Kelas</th>
+                  <th>Wali Kelas</th>
+                  <th>Orang Tua</th>
+                  <th width="170">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.students.map((student) => `
+                  <tr>
+                    <td><div class="fw-semibold">${escapeHtml(student.nis)}</div><div class="small text-muted">${escapeHtml(student.nisn)}</div></td>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        ${student.qrCode ? `<img src="${student.qrCode}" alt="QR" style="width:36px;height:36px;border-radius:.35rem;background:#fff;border:1px solid var(--border);cursor:pointer;padding:2px;" data-action="show-student-qr" data-id="${student.id}" title="Lihat QR ${escapeHtml(student.name)}">` : `<div class="action-btn" title="QR belum dibuat" style="width:36px;height:36px;"><i class="fa-solid fa-qrcode text-muted"></i></div>`}
+                        <div>
+                          <div class="fw-semibold">${escapeHtml(student.name)}</div>
+                          <div class="small text-muted">${student.qrCode ? '<i class="fa-solid fa-check-circle text-success me-1"></i>QR siap' : '<i class="fa-solid fa-triangle-exclamation text-warning me-1"></i>QR belum dibuat'}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>${escapeHtml(student.gender)}</td>
+                    <td>${escapeHtml(student.birthPlace || '-')}<div class="small text-muted">${formatDateID(student.birthDate)}</div></td>
+                    <td>${escapeHtml(student.className)}</td>
+                    <td>${escapeHtml(student.homeroom || '-')}</td>
+                    <td>${escapeHtml(student.parentPhone || '-')}</td>
+                    <td>
+                      <div class="d-flex flex-wrap gap-1">
+                        <button class="action-btn" title="Edit" data-action="edit-student" data-id="${student.id}"><i class="fa-solid fa-pen"></i></button>
+                        <button class="action-btn ${student.qrCode ? 'text-success' : ''}" title="${student.qrCode ? 'Lihat QR' : 'Buat QR'}" data-action="show-student-qr" data-id="${student.id}"><i class="fa-solid fa-qrcode"></i></button>
+                        <button class="action-btn" title="WhatsApp" data-action="wa-student" data-id="${student.id}"><i class="fa-brands fa-whatsapp"></i></button>
+                        <button class="action-btn" title="Hapus" data-action="delete-student" data-id="${student.id}"><i class="fa-solid fa-trash"></i></button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderClassesPage() {
+      return `
+        ${sectionHeader('Data Kelas', 'Manajemen data kelas, tingkat, dan wali kelas.', `
+          <button class="btn btn-primary rounded-pill" data-action="open-class-modal"><i class="fa-solid fa-plus me-2"></i>Tambah Kelas</button>
+        `)}
+        <div class="section-card p-4">
+          <div class="table-responsive">
+            <table id="classesTable" data-datatable="true" class="table table-striped table-hover align-middle w-100">
+              <thead>
+                <tr>
+                  <th>Nama Kelas</th>
+                  <th>Tingkat</th>
+                  <th>Wali Kelas</th>
+                  <th>Total Siswa</th>
+                  <th width="120">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.classes.map((kelas) => `
+                  <tr>
+                    <td class="fw-semibold">${escapeHtml(kelas.name)}</td>
+                    <td>${escapeHtml(kelas.level)}</td>
+                    <td>${escapeHtml(kelas.homeroom)}</td>
+                    <td>${state.students.filter((student) => student.className === kelas.name).length}</td>
+                    <td>
+                      <div class="d-flex gap-1">
+                        <button class="action-btn" data-action="edit-class" data-id="${kelas.id}"><i class="fa-solid fa-pen"></i></button>
+                        <button class="action-btn" data-action="delete-class" data-id="${kelas.id}"><i class="fa-solid fa-trash"></i></button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function filteredAttendance() {
+      return state.attendance.filter((item) => {
+        const passDate = !ui.rekapDate || item.date === ui.rekapDate;
+        const passClass = !ui.rekapClass || item.className === ui.rekapClass;
+        const passStudent = !ui.rekapStudent || item.nis === ui.rekapStudent;
+        const passStatus = !ui.rekapStatus || item.status === ui.rekapStatus;
+        return passDate && passClass && passStudent && passStatus;
+      });
+    }
+
+    function renderAttendanceRecapPage() {
+      const records = filteredAttendance();
+      const summary = summarizeAttendance(records);
+      return `
+        ${sectionHeader('Rekap Absensi', 'Pantau seluruh absensi sekolah dengan filter tanggal, kelas, siswa, export PDF dan Excel.', `
+          <button class="btn btn-outline-primary rounded-pill" data-action="export-attendance-excel"><i class="fa-solid fa-file-excel me-2"></i>Export Excel</button>
+          <button class="btn btn-primary rounded-pill" data-action="export-attendance-pdf"><i class="fa-solid fa-file-pdf me-2"></i>Export PDF</button>
+        `)}
+        <div class="section-card p-4 mb-4">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+              <label class="form-label">Tanggal</label>
+              <input type="date" id="rekapDate" class="form-control" value="${ui.rekapDate}">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Kelas</label>
+              <select id="rekapClass" class="form-select">
+                <option value="">Semua Kelas</option>
+                ${state.classes.map((item) => `<option value="${escapeHtml(item.name)}" ${ui.rekapClass === item.name ? 'selected' : ''}>${escapeHtml(item.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Siswa</label>
+              <select id="rekapStudent" class="form-select">
+                <option value="">Semua Siswa</option>
+                ${state.students.map((item) => `<option value="${escapeHtml(item.nis)}" ${ui.rekapStudent === item.nis ? 'selected' : ''}>${escapeHtml(item.name)} - ${escapeHtml(item.className)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Status</label>
+              <select id="rekapStatus" class="form-select">
+                <option value="">Semua Status</option>
+                ${STATUS_ATTENDANCE.map((status) => `<option value="${status}" ${ui.rekapStatus === status ? 'selected' : ''}>${status}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="row g-3 mb-4">
+          ${metricCard('fa-solid fa-circle-check', 'Hadir', summary.hadir, 'Siswa hadir pada filter aktif')}
+          ${metricCard('fa-solid fa-envelope-open-text', 'Izin', summary.izin, 'Izin resmi / dispensasi')}
+          ${metricCard('fa-solid fa-notes-medical', 'Sakit', summary.sakit, 'Sakit dengan catatan')}
+          ${metricCard('fa-solid fa-user-xmark', 'Alpha', summary.alpha, 'Tidak hadir tanpa keterangan')}
+        </div>
+        <div class="row g-4">
+          <div class="col-xl-8">
+            <div class="section-card p-4 h-100">
+              <div class="table-responsive">
+                <table id="attendanceTable" data-datatable="true" class="table table-striped table-hover align-middle w-100">
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Jam</th>
+                      <th>NIS</th>
+                      <th>Nama Siswa</th>
+                      <th>Kelas</th>
+                      <th>Status</th>
+                      <th>Keterangan</th>
+                      <th>Input Oleh</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${records.map((item) => `
+                      <tr>
+                        <td>${formatDateID(item.date)}</td>
+                        <td>${escapeHtml(item.time)}</td>
+                        <td>${escapeHtml(item.nis)}</td>
+                        <td>${escapeHtml(item.name)}</td>
+                        <td>${escapeHtml(item.className)}</td>
+                        <td><span class="${getStatusClass(item.status)}">${item.status}</span></td>
+                        <td>${escapeHtml(item.note || '-')}</td>
+                        <td>${escapeHtml(item.inputBy || '-')}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-xl-4">
+            <div class="section-card p-4 h-100">
+              <div class="section-title mb-1">Komposisi Status</div>
+              <div class="text-muted small mb-3">Grafik distribusi absensi sesuai filter.</div>
+              <canvas id="rekapStatusChart" height="250"></canvas>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLogsPage() {
+      return `
+        ${sectionHeader('Audit Log Aktivitas', 'Pantau seluruh aktivitas pengguna, backup data, dan jejak operasional sistem.', `
+          <button class="btn btn-outline-primary rounded-pill" data-action="export-logs"><i class="fa-solid fa-file-excel me-2"></i>Export Log</button>
+          <button class="btn btn-primary rounded-pill" data-action="backup-json"><i class="fa-solid fa-cloud-arrow-down me-2"></i>Backup JSON</button>
+        `)}
+        <div class="section-card p-4">
+          <div class="table-responsive">
+            <table id="logsTable" data-datatable="true" class="table table-striped table-hover align-middle w-100">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>User</th>
+                  <th>Aktivitas</th>
+                  <th>Tanggal</th>
+                  <th>Waktu</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${[...state.logs].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')).map((log) => `
+                  <tr>
+                    <td>${escapeHtml(log.id)}</td>
+                    <td>${escapeHtml(log.user)}</td>
+                    <td>${escapeHtml(log.activity)}</td>
+                    <td>${formatDateID(log.date)}</td>
+                    <td>${escapeHtml(log.time)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPrincipalDashboard() {
+      const todayRecords = getTodayAttendance();
+      const guruCount = state.users.filter((user) => user.role !== 'Super Admin').length;
+      return `
+        ${sectionHeader('Dashboard Kepala Sekolah', 'Monitoring cepat statistik sekolah dan tren kehadiran.', `
+          <a href="#principal-reports" class="btn btn-primary rounded-pill"><i class="fa-solid fa-file-circle-check me-2"></i>Buka Laporan</a>
+        `)}
+        <div class="row g-3 mb-4">
+          ${metricCard('fa-solid fa-user-graduate', 'Jumlah Siswa', state.students.length, 'Seluruh siswa terdaftar')}
+          ${metricCard('fa-solid fa-chalkboard-user', 'Jumlah Guru/User', guruCount, 'Akun pengguna aktif di sistem')}
+          ${metricCard('fa-solid fa-clipboard-check', 'Kehadiran Hari Ini', todayRecords.filter((r) => r.status === 'Hadir').length, 'Status hadir seluruh sekolah')}
+          ${metricCard('fa-solid fa-chart-simple', 'Persentase Hadir', `${calculatePresencePercentage(today())}%`, 'Berdasarkan jumlah siswa')}
+        </div>
+        <div class="row g-4 mb-4">
+          <div class="col-xl-8">
+            <div class="section-card p-4 h-100">
+              <div class="section-title mb-1">Grafik Kehadiran Bulanan</div>
+              <div class="text-muted small mb-3">Jumlah kehadiran sekolah 30 hari terakhir.</div>
+              <canvas id="principalMonthlyChart" height="110"></canvas>
+            </div>
+          </div>
+          <div class="col-xl-4">
+            <div class="section-card p-4 h-100">
+              <div class="section-title mb-1">Status Hari Ini</div>
+              <div class="text-muted small mb-3">Distribusi status kehadiran hari ini.</div>
+              <canvas id="principalStatusChart" height="250"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="section-card p-4">
+          <div class="section-title mb-3">Ringkasan Kehadiran per Kelas</div>
+          <div class="table-responsive">
+            <table id="principalClassSummaryTable" data-datatable="true" class="table table-striped table-hover align-middle w-100">
+              <thead>
+                <tr>
+                  <th>Kelas</th>
+                  <th>Wali Kelas</th>
+                  <th>Total Siswa</th>
+                  <th>Hadir Hari Ini</th>
+                  <th>Persentase</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${classSummaryData().map((row) => `
+                  <tr>
+                    <td class="fw-semibold">${escapeHtml(row.className)}</td>
+                    <td>${escapeHtml(row.homeroom)}</td>
+                    <td>${row.totalStudents}</td>
+                    <td>${row.hadir}</td>
+                    <td><span class="${getStatusClass('Active')}">${row.presentase}%</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMonitoringPage() {
+      const rangeText = ui.monitoringRange === 'weekly' ? '7 hari terakhir' : ui.monitoringRange === 'monthly' ? '30 hari terakhir' : '6 bulan terakhir';
+      return `
+        ${sectionHeader('Monitoring Absensi', 'Analisis statistik kehadiran mingguan, bulanan, dan semester untuk kepala sekolah.', `
+          <div class="d-flex align-items-center gap-2">
+            <select id="monitoringRange" class="form-select rounded-pill" style="min-width: 220px;">
+              <option value="weekly" ${ui.monitoringRange === 'weekly' ? 'selected' : ''}>Mingguan</option>
+              <option value="monthly" ${ui.monitoringRange === 'monthly' ? 'selected' : ''}>Bulanan</option>
+              <option value="semester" ${ui.monitoringRange === 'semester' ? 'selected' : ''}>Semester</option>
+            </select>
+          </div>
+        `)}
+        <div class="row g-4 mb-4">
+          <div class="col-xl-8">
+            <div class="section-card p-4 h-100">
+              <div class="section-title mb-1">Grafik Statistik ${ui.monitoringRange === 'weekly' ? 'Mingguan' : ui.monitoringRange === 'monthly' ? 'Bulanan' : 'Semester'}</div>
+              <div class="text-muted small mb-3">Data ${rangeText} untuk seluruh sekolah.</div>
+              <canvas id="monitoringChart" height="110"></canvas>
+            </div>
+          </div>
+          <div class="col-xl-4">
+            <div class="section-card p-4 h-100">
+              <div class="section-title mb-1">Status Hari Ini</div>
+              <div class="text-muted small mb-3">Komposisi absensi terkini.</div>
+              <canvas id="monitoringStatusChart" height="250"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="section-card p-4">
+          <div class="section-title mb-3">Monitoring Per Kelas</div>
+          <div class="table-responsive">
+            <table id="monitoringTable" data-datatable="true" class="table table-striped table-hover align-middle w-100">
+              <thead>
+                <tr>
+                  <th>Kelas</th>
+                  <th>Wali Kelas</th>
+                  <th>Total Siswa</th>
+                  <th>Hadir Hari Ini</th>
+                  <th>Persentase</th>
+                  <th>Status Monitoring</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${classSummaryData().map((item) => `
+                  <tr>
+                    <td class="fw-semibold">${escapeHtml(item.className)}</td>
+                    <td>${escapeHtml(item.homeroom)}</td>
+                    <td>${item.totalStudents}</td>
+                    <td>${item.hadir}</td>
+                    <td>${item.presentase}%</td>
+                    <td><span class="${item.presentase >= 80 ? getStatusClass('Active') : item.presentase >= 60 ? getStatusClass('Pending') : getStatusClass('Inactive')}">${item.presentase >= 80 ? 'Sangat Baik' : item.presentase >= 60 ? 'Perlu Perhatian' : 'Kritis'}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReportsPage() {
+      const rows = groupedReports().map(reportRow).filter((row) => !ui.reportMonth || row.date.startsWith(ui.reportMonth));
+      return `
+        ${sectionHeader('Laporan & Validasi', 'Unduh laporan absensi, cetak PDF, dan validasi laporan oleh kepala sekolah.', `
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <input type="month" id="reportMonth" class="form-control rounded-pill" value="${ui.reportMonth}" style="min-width:200px;">
+            <button class="btn btn-outline-primary rounded-pill" data-action="export-reports-excel"><i class="fa-solid fa-file-excel me-2"></i>Export Excel</button>
+            <button class="btn btn-primary rounded-pill" data-action="export-reports-pdf"><i class="fa-solid fa-file-pdf me-2"></i>Export PDF</button>
+          </div>
+        `)}
+        <div class="section-card p-4">
+          <div class="table-responsive">
+            <table id="reportsTable" data-datatable="true" class="table table-striped table-hover align-middle w-100">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Kelas</th>
+                  <th>Total Siswa</th>
+                  <th>Tercatat</th>
+                  <th>Hadir</th>
+                  <th>Persentase</th>
+                  <th>Validasi</th>
+                  <th width="170">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((row) => `
+                  <tr>
+                    <td>${formatDateID(row.date)}</td>
+                    <td class="fw-semibold">${escapeHtml(row.className)}</td>
+                    <td>${row.totalStudents}</td>
+                    <td>${row.recorded}</td>
+                    <td>${row.hadir}</td>
+                    <td>${row.presentase}%</td>
+                    <td>
+                      ${row.validation ? `<span class="${getStatusClass('Validated')}">Validated</span><div class="small text-muted">${escapeHtml(row.validation.validatedBy)}</div>` : `<span class="${getStatusClass('Unvalidated')}">Belum</span>`}
+                    </td>
+                    <td>
+                      <div class="d-flex flex-wrap gap-1">
+                        <button class="action-btn" data-action="print-report" data-date="${row.date}" data-class="${escapeHtml(row.className)}"><i class="fa-solid fa-print"></i></button>
+                        ${!row.validation ? `<button class="action-btn" data-action="validate-report" data-date="${row.date}" data-class="${escapeHtml(row.className)}"><i class="fa-solid fa-check-double"></i></button>` : ''}
+                      </div>
+                    </td>
+                  </tr>
+                `).join('') || '<tr><td colspan="8" class="text-center text-muted">Belum ada laporan untuk bulan ini.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHomeroomDashboard(user) {
+      const className = userClassForHomeroom(user);
+      const students = state.students.filter((student) => student.className === className);
+      const todayRecords = getAttendanceRecords(today(), className);
+      const notPresent = students.filter((student) => !todayRecords.find((record) => record.nis === student.nis));
+      return `
+        ${sectionHeader('Dashboard Wali Kelas', 'Ringkasan absensi kelas yang menjadi tanggung jawab wali kelas.', `
+          <a href="#homeroom-attendance" class="btn btn-primary rounded-pill"><i class="fa-solid fa-clipboard-user me-2"></i>Kelola Absensi</a>
+        `)}
+        <div class="row g-3 mb-4">
+          ${metricCard('fa-solid fa-users-line', 'Jumlah Siswa Kelas', students.length, escapeHtml(className || '-'))}
+          ${metricCard('fa-solid fa-circle-check', 'Kehadiran Hari Ini', todayRecords.filter((r) => r.status === 'Hadir').length, 'Status hadir di kelas aktif')}
+          ${metricCard('fa-solid fa-user-clock', 'Belum Hadir', notPresent.length, 'Belum ada catatan absensi hari ini')}
+          ${metricCard('fa-solid fa-percent', 'Persentase Hadir', `${calculatePresencePercentage(today(), className)}%`, 'Berdasarkan jumlah siswa kelas')}
+        </div>
+        <div class="row g-4">
+          <div class="col-xl-8">
+            <div class="section-card p-4 h-100">
+              <div class="section-title mb-1">Trend Kehadiran Kelas Mingguan</div>
+              <div class="text-muted small mb-3">Pergerakan kehadiran kelas ${escapeHtml(className)} selama 7 hari.</div>
+              <canvas id="homeroomWeeklyChart" height="110"></canvas>
+            </div>
+          </div>
+          <div class="col-xl-4">
+            <div class="section-card p-4 h-100">
+              <div class="section-title mb-3">Siswa Belum Hadir</div>
+              <div class="d-flex flex-column gap-2">
+                ${notPresent.length ? notPresent.map((student) => `
+                  <div class="d-flex justify-content-between align-items-center rounded-4 p-3" style="background: var(--surface-2); border: 1px solid var(--border);">
+                    <div>
+                      <div class="fw-semibold">${escapeHtml(student.name)}</div>
+                      <div class="small text-muted">${escapeHtml(student.nis)} • ${escapeHtml(student.className)}</div>
+                    </div>
+                    <button class="btn btn-sm btn-outline-success rounded-pill" data-action="quick-present" data-id="${student.id}">Set Hadir</button>
+                  </div>
+                `).join('') : '<div class="empty-state">Semua siswa kelas sudah memiliki catatan absensi hari ini.</div>'}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getAttendanceWorkingClass(user) {
+      if (user.role === 'Wali Kelas') return userClassForHomeroom(user) || state.classes[0]?.name || '';
+      return ui.attendanceClass || state.classes[0]?.name || '';
+    }
+
+    function renderHomeroomAttendance(user) {
+      const activeClass = user.role === 'Wali Kelas' ? userClassForHomeroom(user) : (ui.attendanceClass || state.classes[0]?.name || '');
+      if (!ui.attendanceClass) ui.attendanceClass = activeClass;
+      const students = state.students.filter((student) => student.className === activeClass);
+      return `
+        ${sectionHeader('Kelola Absensi', 'Input absensi manual, scan QR, upload bukti izin, dan kirim ringkasan WhatsApp.', `
+          <button class="btn btn-outline-primary rounded-pill" data-action="open-scanner"><i class="fa-solid fa-camera me-2"></i>Scan QR</button>
+          <button class="btn btn-outline-primary rounded-pill" data-action="set-all-hadir"><i class="fa-solid fa-check-double me-2"></i>Set Semua Hadir</button>
+          <button class="btn btn-outline-success rounded-pill" data-action="send-class-wa"><i class="fa-brands fa-whatsapp me-2"></i>Bagikan WA</button>
+          <button class="btn btn-primary rounded-pill" data-action="save-attendance"><i class="fa-solid fa-floppy-disk me-2"></i>Simpan Absensi</button>
+        `)}
+        <div class="section-card p-4 mb-4">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+              <label class="form-label">Kelas</label>
+              ${user.role === 'Wali Kelas'
+                ? `<input type="text" class="form-control" value="${escapeHtml(activeClass)}" readonly>`
+                : `<select id="attendanceClass" class="form-select">${state.classes.map((kelas) => `<option value="${escapeHtml(kelas.name)}" ${activeClass === kelas.name ? 'selected' : ''}>${escapeHtml(kelas.name)}</option>`).join('')}</select>`}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Tanggal</label>
+              <input type="date" id="attendanceDate" class="form-control" value="${ui.attendanceDate}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Jam Otomatis</label>
+              <input type="text" class="form-control" value="${currentTime()}" readonly>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card p-4">
+          ${students.length ? `
+            <div class="table-responsive">
+              <table class="table table-striped align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Nama Siswa</th>
+                    <th>NIS</th>
+                    <th>Status</th>
+                    <th>Catatan</th>
+                    <th>Bukti Izin</th>
+                    <th>QR</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${students.map((student) => {
+                    const record = getAttendanceByNisDate(student.nis, ui.attendanceDate);
+                    return `
+                      <tr class="attendance-row" data-student-id="${student.id}" data-nis="${escapeHtml(student.nis)}">
+                        <td>
+                          <div class="fw-semibold">${escapeHtml(student.name)}</div>
+                          <div class="small text-muted">${escapeHtml(student.className)}</div>
+                        </td>
+                        <td>${escapeHtml(student.nis)}</td>
+                        <td>
+                          <select class="form-select attendance-status">
+                            <option value="">Pilih Status</option>
+                            ${STATUS_ATTENDANCE.map((status) => `<option value="${status}" ${record?.status === status ? 'selected' : ''}>${status}</option>`).join('')}
+                          </select>
+                        </td>
+                        <td>
+                          <textarea class="form-control attendance-note" rows="2" placeholder="Catatan absensi">${escapeHtml(record?.note || '')}</textarea>
+                        </td>
+                        <td>
+                          <input type="file" class="form-control proof-input" data-student-id="${student.id}" accept="image/*,.pdf">
+                          ${(proofDrafts[student.id] || record?.proof) ? `<div class="proof-preview mt-2" data-action="preview-proof" data-student-id="${student.id}"><i class="fa-solid fa-paperclip"></i>Lihat bukti</div>` : '<div class="small text-muted mt-2">Belum ada bukti</div>'}
+                        </td>
+                        <td>
+                          <button class="btn btn-sm btn-outline-primary rounded-pill" data-action="show-student-qr" data-id="${student.id}"><i class="fa-solid fa-qrcode me-1"></i>QR</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : `<div class="empty-state">Belum ada siswa pada kelas ini.</div>`}
+        </div>
+      `;
+    }
+
+    function buildGuideContent(isLoggedIn = true) {
+      return `
+        ${sectionHeader('Panduan Instalasi & Google Apps Script', 'Dokumentasi lengkap untuk menyiapkan Google Sheet, Apps Script, deploy Web App, dan integrasi frontend.', isLoggedIn ? `
+          <button class="btn btn-outline-primary rounded-pill" data-action="open-settings-modal"><i class="fa-solid fa-link me-2"></i>Set URL Apps Script</button>
+        ` : '')}
+        <div class="row g-4 mb-4">
+          <div class="col-lg-6">
+            <div class="section-card p-4 h-100">
+              <div class="section-title mb-3">1. Struktur Database Google Sheet</div>
+              <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                  <thead><tr><th>Sheet</th><th>Kolom</th></tr></thead>
+                  <tbody>
+                    ${DB_SCHEMA.map((item) => `
+                      <tr>
+                        <td class="fw-semibold">${item.sheet}</td>
+                        <td>${item.columns.map((col) => `<span class="badge text-bg-light border me-1 mb-1">${escapeHtml(col)}</span>`).join('')}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+                <div class="section-card p-4 h-100">
+              <div class="section-title mb-3">2. Langkah Instalasi (TK JOROK TIRAM)</div>
+              <div class="d-flex flex-column gap-3">
+                <div class="guide-step">
+                  <div class="fw-semibold">Buat Google Sheet baru</div>
+                  <div class="text-muted small">Siapkan satu spreadsheet khusus untuk database E-Absen Digital.</div>
+                </div>
+                <div class="guide-step">
+                  <div class="fw-semibold">Buka Extensions → Apps Script</div>
+                  <div class="text-muted small">Tambahkan file: Code.gs, Auth.gs, Database.gs, dan Absensi.gs.</div>
+                </div>
+                <div class="guide-step">
+                  <div class="fw-semibold">Tempel kode Apps Script</div>
+                  <div class="text-muted small">Gunakan kode generator di bawah ini, lalu jalankan fungsi <code>initializeSpreadsheet()</code>.</div>
+                </div>
+                <div class="guide-step">
+                  <div class="fw-semibold">Deploy Web App</div>
+                  <div class="text-muted small">Deploy sebagai Web App, beri akses sesuai kebutuhan sekolah, lalu salin URL <code>/exec</code>.</div>
+                </div>
+                <div class="guide-step">
+                  <div class="fw-semibold">Hubungkan ke frontend</div>
+                  <div class="text-muted small">Tempel URL Apps Script ke menu Pengaturan pada aplikasi ini.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="section-card p-4 mb-4">
+          <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 mb-3">
+            <div>
+              <div class="section-title">3. Kode Google Apps Script Lengkap</div>
+              <div class="text-muted small">Salin kode berikut ke file Apps Script yang sesuai.</div>
+            </div>
+          </div>
+          <ul class="nav nav-tabs mb-3" role="tablist">
+            ${Object.keys(GAS_FILES).map((file, index) => `
+              <li class="nav-item" role="presentation">
+                <button class="nav-link ${index === 0 ? 'active' : ''}" data-bs-toggle="tab" data-bs-target="#tab-${file.replace(/[^a-zA-Z0-9]/g, '')}" type="button">${file}</button>
+              </li>
+            `).join('')}
+          </ul>
+          <div class="tab-content">
+            ${Object.entries(GAS_FILES).map(([file, content], index) => `
+              <div class="tab-pane fade ${index === 0 ? 'show active' : ''}" id="tab-${file.replace(/[^a-zA-Z0-9]/g, '')}">
+                <div class="d-flex justify-content-end mb-2">
+                  <button class="btn btn-sm btn-outline-primary rounded-pill" data-action="copy-gas-file" data-file="${file}"><i class="fa-solid fa-copy me-2"></i>Copy ${file}</button>
+                </div>
+                <pre class="code-block">${escapeHtml(content)}</pre>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="section-card p-4 h-100">
+              <div class="section-title mb-3">4. Endpoint Integrasi Frontend</div>
+              <div class="code-block">POST {appScriptUrl}
+Body JSON:
+{
+  "action": "login | register | saveUser | saveStudent | saveClass | saveAttendance | deleteRow | backup",
+  "payload": { ... }
+}
+
+GET {appScriptUrl}?action=health
+GET {appScriptUrl}?action=init
+GET {appScriptUrl}?action=master</div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="section-card p-4 h-100">
+              <div class="section-title mb-3">5. Fitur Profesional yang Sudah Disiapkan</div>
+              <ul class="list-group list-group-flush">
+                <li class="list-group-item px-0">QR Code absensi siswa & scan kamera</li>
+                <li class="list-group-item px-0">Dark mode untuk dashboard</li>
+                <li class="list-group-item px-0">Export Excel & PDF</li>
+                <li class="list-group-item px-0">Audit log aktivitas pengguna</li>
+                <li class="list-group-item px-0">Upload bukti izin secara lokal/demo</li>
+                <li class="list-group-item px-0">Template backup Google Drive pada Apps Script</li>
+                <li class="list-group-item px-0">Tabel responsif, chart statistik, dan kontrol role-based</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGuidePage() {
+      return buildGuideContent(true);
+    }
+
+    function renderView(route, user) {
+      destroyCharts();
+      mainContent.innerHTML = (function () {
+        switch (route) {
+          case 'admin-dashboard': return renderAdminDashboard();
+          case 'admin-users': return renderUsersPage();
+          case 'admin-students': return renderStudentsPage();
+          case 'admin-classes': return renderClassesPage();
+          case 'admin-attendance': return renderAttendanceRecapPage();
+          case 'admin-logs': return renderLogsPage();
+          case 'principal-dashboard': return renderPrincipalDashboard();
+          case 'principal-monitoring': return renderMonitoringPage();
+          case 'principal-reports': return renderReportsPage();
+          case 'homeroom-dashboard': return renderHomeroomDashboard(user);
+          case 'homeroom-attendance': return renderHomeroomAttendance(user);
+          case 'guide': return renderGuidePage();
+          default: return renderAdminDashboard();
+        }
+      })();
+
+      hydrateTables();
+      initializePageCharts(route, user);
+    }
+
+    function initializePageCharts(route, user) {
+      const todayRecords = getTodayAttendance();
+      if (route === 'admin-dashboard') {
+        const weekly = weeklyTrendData();
+        chartRegistry.adminWeekly = new Chart(document.getElementById('adminWeeklyChart'), {
+          type: 'line',
+          data: {
+            labels: weekly.labels,
+            datasets: [
+              { label: 'Hadir', data: weekly.hadir, borderColor: '#0d6efd', backgroundColor: 'rgba(13,110,253,.15)', fill: true, tension: .35 },
+              { label: 'Alpha', data: weekly.alpha, borderColor: '#dc3545', backgroundColor: 'rgba(220,53,69,.08)', fill: true, tension: .35 }
+            ]
+          },
+          options: { responsive: true, plugins: { legend: { position: 'top' } } }
+        });
+        chartRegistry.adminStatus = new Chart(document.getElementById('adminStatusChart'), {
+          type: 'doughnut',
+          data: {
+            labels: STATUS_ATTENDANCE,
+            datasets: [{ data: statusDistribution(todayRecords), backgroundColor: ['#198754', '#ffc107', '#0dcaf0', '#dc3545'] }]
+          },
+          options: { plugins: { legend: { position: 'bottom' } } }
+        });
+      }
+
+      if (route === 'admin-attendance') {
+        chartRegistry.rekapStatus = new Chart(document.getElementById('rekapStatusChart'), {
+          type: 'pie',
+          data: {
+            labels: STATUS_ATTENDANCE,
+            datasets: [{ data: statusDistribution(filteredAttendance()), backgroundColor: ['#198754', '#ffc107', '#0dcaf0', '#dc3545'] }]
+          },
+          options: { plugins: { legend: { position: 'bottom' } } }
+        });
+      }
+
+      if (route === 'principal-dashboard') {
+        const monthly = monthlyTrendData();
+        chartRegistry.principalMonthly = new Chart(document.getElementById('principalMonthlyChart'), {
+          type: 'bar',
+          data: { labels: monthly.labels, datasets: [{ label: 'Hadir', data: monthly.values, backgroundColor: 'rgba(13,110,253,.7)', borderRadius: 6 }] },
+          options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+        chartRegistry.principalStatus = new Chart(document.getElementById('principalStatusChart'), {
+          type: 'doughnut',
+          data: { labels: STATUS_ATTENDANCE, datasets: [{ data: statusDistribution(todayRecords), backgroundColor: ['#198754', '#ffc107', '#0dcaf0', '#dc3545'] }] },
+          options: { plugins: { legend: { position: 'bottom' } } }
+        });
+      }
+
+      if (route === 'principal-monitoring') {
+        const data = ui.monitoringRange === 'weekly' ? weeklyTrendData() : ui.monitoringRange === 'monthly' ? monthlyTrendData() : semesterTrendData();
+        chartRegistry.monitoring = new Chart(document.getElementById('monitoringChart'), {
+          type: 'line',
+          data: {
+            labels: data.labels,
+            datasets: [{ label: ui.monitoringRange === 'semester' ? 'Persentase Hadir' : 'Jumlah Hadir', data: data.values || data.hadir, borderColor: '#0d6efd', backgroundColor: 'rgba(13,110,253,.12)', fill: true, tension: .35 }]
+          },
+          options: { responsive: true }
+        });
+        chartRegistry.monitoringStatus = new Chart(document.getElementById('monitoringStatusChart'), {
+          type: 'polarArea',
+          data: { labels: STATUS_ATTENDANCE, datasets: [{ data: statusDistribution(todayRecords), backgroundColor: ['#198754', '#ffc107', '#0dcaf0', '#dc3545'] }] },
+          options: { plugins: { legend: { position: 'bottom' } } }
+        });
+      }
+
+      if (route === 'homeroom-dashboard') {
+        const className = userClassForHomeroom(user);
+        const weekly = weeklyTrendData(className);
+        chartRegistry.homeroomWeekly = new Chart(document.getElementById('homeroomWeeklyChart'), {
+          type: 'line',
+          data: {
+            labels: weekly.labels,
+            datasets: [
+              { label: 'Hadir', data: weekly.hadir, borderColor: '#0d6efd', backgroundColor: 'rgba(13,110,253,.12)', fill: true, tension: .35 },
+              { label: 'Alpha', data: weekly.alpha, borderColor: '#dc3545', backgroundColor: 'rgba(220,53,69,.08)', fill: true, tension: .35 }
+            ]
+          },
+          options: { responsive: true }
+        });
+      }
+    }
+
+    async function handleRoute() {
+      const route = getRoute();
+      const user = getCurrentUser();
+
+      if (!user) {
+        appShell.classList.add('d-none');
+        publicApp.classList.remove('d-none');
+        renderPublicView(route === 'register' || route === 'guide' ? route : 'login');
+        return;
+      }
+
+      if (user.status !== 'Active') {
+        clearSession();
+        await notify('Akun tidak aktif', 'Silakan hubungi administrator sekolah.', 'warning');
+        window.location.hash = 'login';
+        renderPublicView('login');
+        return;
+      }
+
+      if (!canAccessRoute(route, user)) {
+        if (route !== getDefaultRoute(user.role)) {
+          toast('Akses dibatasi sesuai role pengguna', 'warning');
+          window.location.hash = getDefaultRoute(user.role);
+          return;
+        }
+      }
+
+      renderShell(route, user);
+    }
+
+    function isMobile() {
+      return window.matchMedia('(max-width: 991.98px)').matches;
+    }
+
+    function closeSidebar() {
+      sidebar.classList.remove('show');
+      sidebarBackdrop.classList.remove('show');
+      if (!isMobile()) {
+        document.body.classList.add('sidebar-collapsed');
+      }
+    }
+
+    function openSidebar() {
+      document.body.classList.remove('sidebar-collapsed');
+      if (isMobile()) {
+        sidebar.classList.add('show');
+        sidebarBackdrop.classList.add('show');
+      }
+    }
+
+    function toggleSidebar() {
+      if (isMobile()) {
+        if (sidebar.classList.contains('show')) closeSidebar();
+        else openSidebar();
+        return;
+      }
+      if (document.body.classList.contains('sidebar-collapsed')) {
+        document.body.classList.remove('sidebar-collapsed');
+      } else {
+        document.body.classList.add('sidebar-collapsed');
+      }
+    }
+
+    function openModal(id) {
+      bootstrap.Modal.getOrCreateInstance(document.getElementById(id)).show();
+    }
+
+    function closeModal(id) {
+      bootstrap.Modal.getOrCreateInstance(document.getElementById(id)).hide();
+    }
+
+    function resetModalDrafts() {
+      tempUserPhoto = '';
+      tempProfilePhoto = '';
+    }
+
+    function populateClassOptions() {
+      const classSelects = [document.getElementById('userAssignedClass'), document.getElementById('studentClass')];
+      classSelects.forEach((select) => {
+        if (!select) return;
+        const currentValue = select.value;
+        select.innerHTML = '<option value="">Pilih Kelas</option>' + state.classes.map((kelas) => `<option value="${escapeHtml(kelas.name)}">${escapeHtml(kelas.name)}</option>`).join('');
+        if (currentValue) select.value = currentValue;
+      });
+    }
+
+    function previewAvatar(targetId, photo, fallbackName = 'U') {
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      if (photo) {
+        target.outerHTML = `<img src="${photo}" id="${targetId}" class="avatar avatar-lg" alt="preview">`;
+      } else {
+        target.outerHTML = `<div id="${targetId}" class="avatar avatar-lg">${escapeHtml((fallbackName || 'U').charAt(0).toUpperCase())}</div>`;
+      }
+    }
+
+    function openUserModal(userId = null) {
+      resetModalDrafts();
+      populateClassOptions();
+      const form = document.getElementById('userForm');
+      form.reset();
+      document.getElementById('userId').value = '';
+      document.getElementById('userModalTitle').textContent = userId ? 'Edit Pengguna' : 'Tambah Pengguna';
+      previewAvatar('userPhotoPreview', '', 'U');
+      if (userId) {
+        const user = state.users.find((item) => item.id === userId);
+        if (!user) return;
+        document.getElementById('userId').value = user.id;
+        document.getElementById('userName').value = user.name;
+        document.getElementById('userUsername').value = user.username;
+        document.getElementById('userEmail').value = user.email;
+        document.getElementById('userPhone').value = user.phone || '';
+        document.getElementById('userRole').value = user.role;
+        document.getElementById('userStatus').value = user.status;
+        document.getElementById('userAssignedClass').value = user.assignedClass || '';
+        tempUserPhoto = user.photo || '';
+        previewAvatar('userPhotoPreview', tempUserPhoto, user.name);
+      }
+      openModal('userModal');
+    }
+
+    function openStudentModal(studentId = null) {
+      populateClassOptions();
+      const form = document.getElementById('studentForm');
+      form.reset();
+      document.getElementById('studentId').value = '';
+      document.getElementById('studentModalTitle').textContent = studentId ? 'Edit Siswa' : 'Tambah Siswa';
+      if (studentId) {
+        const student = state.students.find((item) => item.id === studentId);
+        if (!student) return;
+        document.getElementById('studentId').value = student.id;
+        document.getElementById('studentNis').value = student.nis;
+        document.getElementById('studentNisn').value = student.nisn;
+        document.getElementById('studentName').value = student.name;
+        document.getElementById('studentGender').value = student.gender;
+        document.getElementById('studentBirthPlace').value = student.birthPlace || '';
+        document.getElementById('studentBirthDate').value = student.birthDate || '';
+        document.getElementById('studentClass').value = student.className;
+        document.getElementById('studentHomeroom').value = student.homeroom || '';
+        document.getElementById('studentParentPhone').value = student.parentPhone || '';
+      }
+      openModal('studentModal');
+    }
+
+    function openClassModal(classId = null) {
+      const form = document.getElementById('classForm');
+      form.reset();
+      document.getElementById('classId').value = '';
+      document.getElementById('classModalTitle').textContent = classId ? 'Edit Kelas' : 'Tambah Kelas';
+      if (classId) {
+        const kelas = state.classes.find((item) => item.id === classId);
+        if (!kelas) return;
+        document.getElementById('classId').value = kelas.id;
+        document.getElementById('className').value = kelas.name;
+        document.getElementById('classLevel').value = kelas.level;
+        document.getElementById('classHomeroom').value = kelas.homeroom;
+      }
+      openModal('classModal');
+    }
+
+    function openProfileModal() {
+      resetModalDrafts();
+      const user = getCurrentUser();
+      if (!user) return;
+      document.getElementById('profileName').value = user.name;
+      document.getElementById('profileEmail').value = user.email;
+      document.getElementById('profilePhone').value = user.phone || '';
+      document.getElementById('profilePassword').value = '';
+      document.getElementById('profilePasswordConfirm').value = '';
+      tempProfilePhoto = user.photo || '';
+      previewAvatar('profilePreview', tempProfilePhoto, user.name);
+      openModal('profileModal');
+    }
+
+    function openSettingsModal() {
+      document.getElementById('settingsSchoolName').value = state.settings.schoolName || '';
+      document.getElementById('settingsAppScriptUrl').value = state.settings.appScriptUrl || '';
+      document.getElementById('settingsDarkMode').checked = !!state.settings.darkMode;
+      openModal('settingsModal');
+    }
+
+    function getStudentQrPayload(student) {
+      return JSON.stringify({
+        type: 'eabsen-student',
+        sekolah: state.settings.schoolName || SCHOOL_NAME,
+        nis: student.nis,
+        nisn: student.nisn,
+        nama: student.name,
+        kelas: student.className,
+        generatedAt: new Date().toISOString()
+      });
+    }
+
+    function generateQrDataUrl(text, size = 240) {
+      return new Promise((resolve) => {
+        const holder = document.createElement('div');
+        holder.style.position = 'fixed';
+        holder.style.left = '-10000px';
+        holder.style.top = '0';
+        holder.style.width = `${size}px`;
+        holder.style.height = `${size}px`;
+        document.body.appendChild(holder);
+        try {
+          new QRCode(holder, {
+            text,
+            width: size,
+            height: size,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.H
+          });
+        } catch (err) {
+          document.body.removeChild(holder);
+          resolve('');
+          return;
+        }
+        setTimeout(() => {
+          const canvas = holder.querySelector('canvas');
+          const img = holder.querySelector('img');
+          let dataUrl = '';
+          if (canvas) {
+            try { dataUrl = canvas.toDataURL('image/png'); } catch (e) { dataUrl = ''; }
+          }
+          if (!dataUrl && img && img.src && img.src.startsWith('data:')) {
+            dataUrl = img.src;
+          }
+          try { document.body.removeChild(holder); } catch (e) {}
+          resolve(dataUrl);
+        }, 220);
+      });
+    }
+
+    async function ensureStudentQr(student, force = false) {
+      if (!student) return '';
+      if (!force && student.qrCode) return student.qrCode;
+      const dataUrl = await generateQrDataUrl(getStudentQrPayload(student));
+      if (dataUrl) {
+        student.qrCode = dataUrl;
+        student.qrGeneratedAt = new Date().toISOString();
+      }
+      return student.qrCode || '';
+    }
+
+    async function showStudentQr(studentId) {
+      const student = state.students.find((item) => item.id === studentId);
+      if (!student) return;
+      activeQrStudent = student;
+      const target = document.getElementById('qrCodeTarget');
+      target.innerHTML = '<div class="text-muted small"><i class="fa-solid fa-spinner fa-spin me-2"></i>Menyiapkan QR...</div>';
+      document.getElementById('qrStudentInfo').innerHTML = `
+        <div class="fw-semibold">${escapeHtml(student.name)}</div>
+        <div class="text-muted">NIS ${escapeHtml(student.nis)} • ${escapeHtml(student.className)}</div>
+      `;
+      openModal('qrModal');
+
+      const dataUrl = await ensureStudentQr(student);
+      if (dataUrl) {
+        qrDownloadDataUrl = dataUrl;
+        target.innerHTML = `<img src="${dataUrl}" alt="QR ${escapeHtml(student.name)}" style="width:220px;height:220px;border-radius:.75rem;background:#fff;padding:8px;">`;
+        saveState();
+      } else {
+        target.innerHTML = '<div class="alert alert-warning rounded-4 border-0">Gagal membuat QR. Coba lagi.</div>';
+      }
+    }
+
+    async function generateAllStudentQrs() {
+      const without = state.students.filter((s) => !s.qrCode);
+      if (!without.length) return notify('Semua sudah siap', 'QR Code untuk semua siswa sudah tersedia.', 'info');
+      const result = await Swal.fire({
+        title: `Generate QR untuk ${without.length} siswa?`,
+        text: 'QR akan dibuat otomatis dan disimpan bersama data siswa.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, buat semua',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#0d6efd'
+      });
+      if (!result.isConfirmed) return;
+      let count = 0;
+      for (const student of without) {
+        const ok = await ensureStudentQr(student, true);
+        if (ok) count += 1;
+      }
+      saveState();
+      logActivity(getCurrentUser()?.name || 'System', `Generate massal QR Code untuk ${count} siswa`);
+      handleRoute();
+      toast(`QR berhasil dibuat: ${count} siswa`);
+    }
+
+    async function startQrScanner() {
+      openModal('scannerModal');
+      const resultBox = document.getElementById('scannerResult');
+      resultBox.innerHTML = '<div class="text-muted small">Memulai kamera...</div>';
+      try {
+        if (html5Scanner) {
+          try { await html5Scanner.stop(); } catch (error) {}
+          try { await html5Scanner.clear(); } catch (error) {}
+        }
+        html5Scanner = new Html5Qrcode('qrScanner');
+        await html5Scanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 260, height: 260 } },
+          async (decodedText) => {
+            let nis = decodedText;
+            try {
+              const parsed = JSON.parse(decodedText);
+              nis = parsed.nis || decodedText;
+            } catch (error) {}
+            const student = state.students.find((item) => item.nis === nis);
+            if (!student) {
+              resultBox.innerHTML = '<div class="alert alert-warning rounded-4 border-0">QR berhasil dipindai tetapi data siswa tidak ditemukan.</div>';
+              return;
+            }
+            const user = getCurrentUser();
+            const date = ui.attendanceDate || today();
+            const existing = getAttendanceByNisDate(student.nis, date);
+            const payload = {
+              id: existing?.id || uid('ABS'),
+              date,
+              time: currentTime(),
+              nis: student.nis,
+              name: student.name,
+              className: student.className,
+              status: 'Hadir',
+              note: 'Absensi melalui scan QR',
+              inputBy: user?.name || 'System',
+              proof: existing?.proof || ''
+            };
+            if (existing) Object.assign(existing, payload);
+            else state.attendance.push(payload);
+            saveState();
+            logActivity(user?.name || 'System', `Scan QR absensi siswa ${student.name}`);
+            resultBox.innerHTML = `<div class="alert alert-success rounded-4 border-0">Absensi QR berhasil: <strong>${escapeHtml(student.name)}</strong> tercatat Hadir pada ${formatDateID(date)}.</div>`;
+            toast(`QR sukses: ${student.name}`);
+            handleRoute();
+            try { await html5Scanner.stop(); } catch (error) {}
+          },
+          (errorMessage) => {}
+        );
+      } catch (error) {
+        resultBox.innerHTML = `<div class="alert alert-danger rounded-4 border-0">Gagal mengakses kamera: ${escapeHtml(error.message || 'Periksa izin browser dan gunakan HTTPS.')}</div>`;
+      }
+    }
+
+    async function stopQrScanner() {
+      if (!html5Scanner) return;
+      try { await html5Scanner.stop(); } catch (error) {}
+      try { await html5Scanner.clear(); } catch (error) {}
+      html5Scanner = null;
+      const target = document.getElementById('qrScanner');
+      if (target) target.innerHTML = '';
+    }
+
+    async function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function normalizeHeader(value) {
+      return String(value || '').toLowerCase().trim().replace(/[^a-z0-9]/g, '');
+    }
+
+    async function importStudentsFromExcel(file) {
+      const data = await file.arrayBuffer();
+      const workbook = XLSX.read(data);
+      const sheetName = workbook.SheetNames[0];
+      const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
+      if (!rows.length) return notify('File kosong', 'Tidak ada data siswa yang bisa diimpor.', 'warning');
+      let count = 0;
+      const imported = [];
+      rows.forEach((row) => {
+        const mapped = {};
+        Object.keys(row).forEach((key) => {
+          mapped[normalizeHeader(key)] = row[key];
+        });
+        const nis = String(mapped.nis || '').trim();
+        if (!nis) return;
+        const existing = state.students.find((student) => student.nis === nis);
+        const className = mapped.kelas || mapped.namakelas || mapped.class || '';
+        const studentData = {
+          id: existing?.id || uid('STD'),
+          nis,
+          nisn: String(mapped.nisn || '').trim(),
+          name: mapped.namasiswa || mapped.nama || '',
+          gender: mapped.jeniskelamin || mapped.gender || 'Laki-laki',
+          birthPlace: mapped.tempatlahir || '',
+          birthDate: mapped.tanggallahir || '',
+          className,
+          homeroom: mapped.namawalikelas || mapped.walikelas || '',
+          parentPhone: mapped.nomororangtua || mapped.nomorhp || mapped.hp || '',
+          qrCode: existing?.qrCode || '',
+          qrGeneratedAt: existing?.qrGeneratedAt || ''
+        };
+        if (existing) Object.assign(existing, studentData);
+        else state.students.push(studentData);
+        imported.push(studentData);
+        count += 1;
+      });
+      let qrCount = 0;
+      for (const student of imported) {
+        if (!student.qrCode) {
+          const ok = await ensureStudentQr(student, true);
+          if (ok) qrCount += 1;
+        }
+      }
+      saveState();
+      logActivity(getCurrentUser()?.name || 'System', `Import Excel data siswa sebanyak ${count} baris, ${qrCount} QR dibuat otomatis`);
+      handleRoute();
+      toast(`Import siswa berhasil: ${count} data, ${qrCount} QR dibuat`);
+    }
+
+    function sendWhatsAppMessage(phone, message) {
+      const normalized = String(phone || '').replace(/[^0-9]/g, '');
+      const target = normalized ? `https://wa.me/${normalized}?text=${encodeURIComponent(message)}` : `https://wa.me/?text=${encodeURIComponent(message)}`;
+      window.open(target, '_blank');
+    }
+
+    function generateAttendanceSummaryMessage(className, date) {
+      const records = getAttendanceRecords(date, className);
+      const summary = summarizeAttendance(records);
+      return `Ringkasan absensi ${className} tanggal ${formatDateID(date)}\nHadir: ${summary.hadir}\nIzin: ${summary.izin}\nSakit: ${summary.sakit}\nAlpha: ${summary.alpha}\nDikirim dari E-Absen Digital.`;
+    }
+
+    async function saveAttendanceBatch() {
+      const user = getCurrentUser();
+      const className = user.role === 'Wali Kelas' ? userClassForHomeroom(user) : (document.getElementById('attendanceClass')?.value || ui.attendanceClass);
+      const date = document.getElementById('attendanceDate')?.value || ui.attendanceDate || today();
+      const rows = [...document.querySelectorAll('.attendance-row')];
+      if (!rows.length) return notify('Tidak ada siswa', 'Silakan pilih kelas yang memiliki data siswa.', 'warning');
+      let saved = 0;
+      rows.forEach((row) => {
+        const studentId = row.dataset.studentId;
+        const student = state.students.find((item) => item.id === studentId);
+        const status = row.querySelector('.attendance-status')?.value || '';
+        const note = row.querySelector('.attendance-note')?.value || '';
+        if (!student || !status) return;
+        const existing = getAttendanceByNisDate(student.nis, date);
+        const payload = {
+          id: existing?.id || uid('ABS'),
+          date,
+          time: currentTime(),
+          nis: student.nis,
+          name: student.name,
+          className,
+          status,
+          note,
+          inputBy: user?.name || 'System',
+          proof: proofDrafts[student.id] || existing?.proof || ''
+        };
+        if (existing) Object.assign(existing, payload);
+        else state.attendance.push(payload);
+        saved += 1;
+      });
+      if (!saved) return notify('Belum ada data', 'Pilih status absensi minimal untuk satu siswa.', 'warning');
+      ui.attendanceDate = date;
+      ui.attendanceClass = className;
+      saveState();
+      logActivity(user?.name || 'System', `Menyimpan absensi kelas ${className} tanggal ${date}`);
+      toast(`Absensi tersimpan: ${saved} siswa`);
+      handleRoute();
+    }
+
+    async function quickSetPresent(studentId) {
+      const user = getCurrentUser();
+      const student = state.students.find((item) => item.id === studentId);
+      if (!student) return;
+      const existing = getAttendanceByNisDate(student.nis, today());
+      const payload = {
+        id: existing?.id || uid('ABS'),
+        date: today(),
+        time: currentTime(),
+        nis: student.nis,
+        name: student.name,
+        className: student.className,
+        status: 'Hadir',
+        note: 'Diinput cepat dari dashboard wali kelas',
+        inputBy: user?.name || 'System',
+        proof: existing?.proof || ''
+      };
+      if (existing) Object.assign(existing, payload);
+      else state.attendance.push(payload);
+      saveState();
+      logActivity(user?.name || 'System', `Quick action hadir siswa ${student.name}`);
+      toast(`${student.name} ditandai hadir`);
+      handleRoute();
+    }
+
+    async function submitLogin(event) {
+      event.preventDefault();
+      const identity = document.getElementById('loginIdentity').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const passwordHash = await hashPassword(password);
+      const user = state.users.find((item) => (item.username.toLowerCase() === identity || item.email.toLowerCase() === identity) && item.passwordHash === passwordHash);
+      if (!user) return notify('Login gagal', 'Username/email atau password tidak valid.', 'error');
+      if (user.status !== 'Active') return notify('Akun belum aktif', 'Akun masih menunggu approval atau nonaktif.', 'warning');
+      setSession(user.id);
+      saveState();
+      logActivity(user.name, 'Login ke aplikasi');
+      toast(`Selamat datang, ${user.name}`);
+      window.location.hash = getDefaultRoute(user.role);
+    }
+
+    async function submitRegister(event) {
+      event.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const username = document.getElementById('regUsername').value.trim().toLowerCase();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const phone = document.getElementById('regPhone').value.trim();
+      const role = document.getElementById('regRole').value;
+      const password = document.getElementById('regPassword').value;
+      const confirm = document.getElementById('regPasswordConfirm').value;
+      if (password !== confirm) return notify('Password tidak cocok', 'Pastikan konfirmasi password sama.', 'warning');
+      if (state.users.find((item) => item.username.toLowerCase() === username)) return notify('Username sudah digunakan', 'Gunakan username lain.', 'warning');
+      if (state.users.find((item) => item.email.toLowerCase() === email)) return notify('Email sudah digunakan', 'Gunakan email lain.', 'warning');
+      state.users.push({
+        id: uid('USR'),
+        name,
+        username,
+        email,
+        phone,
+        passwordHash: await hashPassword(password),
+        role,
+        status: 'Pending',
+        registeredAt: new Date().toISOString(),
+        approvedBy: '',
+        assignedClass: '',
+        photo: ''
+      });
+      saveState();
+      logActivity(name, `Registrasi akun sebagai ${role}`);
+      await notify('Registrasi berhasil', 'Akun Anda masuk ke daftar approval admin sebelum aktif.', 'success');
+      window.location.hash = 'login';
+    }
+
+    async function submitUserForm(event) {
+      event.preventDefault();
+      const currentUser = getCurrentUser();
+      const id = document.getElementById('userId').value;
+      const name = document.getElementById('userName').value.trim();
+      const username = document.getElementById('userUsername').value.trim().toLowerCase();
+      const email = document.getElementById('userEmail').value.trim().toLowerCase();
+      const phone = document.getElementById('userPhone').value.trim();
+      const role = document.getElementById('userRole').value;
+      const status = document.getElementById('userStatus').value;
+      const assignedClass = document.getElementById('userAssignedClass').value;
+      const password = document.getElementById('userPassword').value;
+      const confirm = document.getElementById('userPasswordConfirm').value;
+      if (password && password !== confirm) return notify('Password tidak cocok', 'Konfirmasi password harus sama.', 'warning');
+      const duplicateUser = state.users.find((item) => item.id !== id && item.username.toLowerCase() === username);
+      const duplicateEmail = state.users.find((item) => item.id !== id && item.email.toLowerCase() === email);
+      if (duplicateUser) return notify('Username duplikat', 'Username sudah digunakan pengguna lain.', 'warning');
+      if (duplicateEmail) return notify('Email duplikat', 'Email sudah digunakan pengguna lain.', 'warning');
+
+      if (id) {
+        const user = state.users.find((item) => item.id === id);
+        if (!user) return;
+        user.name = name;
+        user.username = username;
+        user.email = email;
+        user.phone = phone;
+        user.role = role;
+        user.status = status;
+        user.assignedClass = assignedClass;
+        if (password) user.passwordHash = await hashPassword(password);
+        if (tempUserPhoto) user.photo = tempUserPhoto;
+        logActivity(currentUser?.name || 'System', `Mengubah data user ${name}`);
+      } else {
+        state.users.push({
+          id: uid('USR'),
+          name,
+          username,
+          email,
+          phone,
+          passwordHash: await hashPassword(password || '123456'),
+          role,
+          status,
+          registeredAt: new Date().toISOString(),
+          approvedBy: currentUser?.name || 'System',
+          assignedClass,
+          photo: tempUserPhoto
+        });
+        logActivity(currentUser?.name || 'System', `Menambahkan user ${name}`);
+      }
+      saveState();
+      closeModal('userModal');
+      handleRoute();
+      toast('Data pengguna berhasil disimpan');
+    }
+
+    async function submitStudentForm(event) {
+      event.preventDefault();
+      const currentUser = getCurrentUser();
+      const id = document.getElementById('studentId').value;
+      const nis = document.getElementById('studentNis').value.trim();
+      const nisn = document.getElementById('studentNisn').value.trim();
+      const name = document.getElementById('studentName').value.trim();
+      const gender = document.getElementById('studentGender').value;
+      const birthPlace = document.getElementById('studentBirthPlace').value.trim();
+      const birthDate = document.getElementById('studentBirthDate').value;
+      const className = document.getElementById('studentClass').value;
+      const homeroom = document.getElementById('studentHomeroom').value.trim();
+      const parentPhone = document.getElementById('studentParentPhone').value.trim();
+      const duplicateNis = state.students.find((student) => student.id !== id && student.nis === nis);
+      if (duplicateNis) return notify('NIS sudah ada', 'Gunakan NIS yang unik untuk setiap siswa.', 'warning');
+      let targetStudent = null;
+      let isNew = false;
+      if (id) {
+        targetStudent = state.students.find((item) => item.id === id);
+        const payloadChanged = targetStudent && (
+          targetStudent.nis !== nis ||
+          targetStudent.nisn !== nisn ||
+          targetStudent.name !== name ||
+          targetStudent.className !== className
+        );
+        Object.assign(targetStudent, { nis, nisn, name, gender, birthPlace, birthDate, className, homeroom, parentPhone });
+        if (payloadChanged) await ensureStudentQr(targetStudent, true);
+        logActivity(currentUser?.name || 'System', `Mengubah data siswa ${name}`);
+      } else {
+        targetStudent = { id: uid('STD'), nis, nisn, name, gender, birthPlace, birthDate, className, homeroom, parentPhone, qrCode: '', qrGeneratedAt: '' };
+        state.students.push(targetStudent);
+        await ensureStudentQr(targetStudent, true);
+        isNew = true;
+        logActivity(currentUser?.name || 'System', `Menambahkan siswa ${name} beserta QR Code otomatis`);
+      }
+      saveState();
+      closeModal('studentModal');
+      handleRoute();
+      if (isNew) {
+        await Swal.fire({
+          icon: 'success',
+          title: 'Siswa berhasil ditambahkan',
+          html: `QR Code untuk <strong>${escapeHtml(name)}</strong> sudah dibuat otomatis.`,
+          showCancelButton: true,
+          confirmButtonText: '<i class="fa-solid fa-qrcode me-2"></i>Lihat QR',
+          cancelButtonText: 'Tutup',
+          confirmButtonColor: '#0d6efd',
+          reverseButtons: true
+        }).then((res) => {
+          if (res.isConfirmed && targetStudent) showStudentQr(targetStudent.id);
+        });
+      } else {
+        toast('Data siswa berhasil disimpan');
+      }
+    }
+
+    async function submitClassForm(event) {
+      event.preventDefault();
+      const currentUser = getCurrentUser();
+      const id = document.getElementById('classId').value;
+      const name = document.getElementById('className').value.trim();
+      const level = document.getElementById('classLevel').value.trim();
+      const homeroom = document.getElementById('classHomeroom').value.trim();
+      const duplicate = state.classes.find((item) => item.id !== id && item.name === name);
+      if (duplicate) return notify('Kelas sudah ada', 'Nama kelas harus unik.', 'warning');
+      if (id) {
+        const kelas = state.classes.find((item) => item.id === id);
+        Object.assign(kelas, { name, level, homeroom });
+        logActivity(currentUser?.name || 'System', `Mengubah data kelas ${name}`);
+      } else {
+        state.classes.push({ id: uid('CLS'), name, level, homeroom });
+        logActivity(currentUser?.name || 'System', `Menambahkan kelas ${name}`);
+      }
+      saveState();
+      closeModal('classModal');
+      handleRoute();
+      toast('Data kelas berhasil disimpan');
+    }
+
+    async function submitProfileForm(event) {
+      event.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+      const name = document.getElementById('profileName').value.trim();
+      const email = document.getElementById('profileEmail').value.trim().toLowerCase();
+      const phone = document.getElementById('profilePhone').value.trim();
+      const password = document.getElementById('profilePassword').value;
+      const confirm = document.getElementById('profilePasswordConfirm').value;
+      if (password && password !== confirm) return notify('Password tidak cocok', 'Konfirmasi password baru harus sama.', 'warning');
+      const duplicateEmail = state.users.find((item) => item.id !== user.id && item.email.toLowerCase() === email);
+      if (duplicateEmail) return notify('Email sudah digunakan', 'Gunakan email lain.', 'warning');
+      user.name = name;
+      user.email = email;
+      user.phone = phone;
+      if (password) user.passwordHash = await hashPassword(password);
+      if (tempProfilePhoto) user.photo = tempProfilePhoto;
+      saveState();
+      logActivity(user.name, 'Memperbarui profil pengguna');
+      closeModal('profileModal');
+      handleRoute();
+      toast('Profil berhasil diperbarui');
+    }
+
+    async function submitSettingsForm(event) {
+      event.preventDefault();
+      state.settings.schoolName = document.getElementById('settingsSchoolName').value.trim();
+      state.settings.appScriptUrl = document.getElementById('settingsAppScriptUrl').value.trim();
+      state.settings.darkMode = document.getElementById('settingsDarkMode').checked;
+      saveState();
+      setTheme(state.settings.darkMode);
+      closeModal('settingsModal');
+      handleRoute();
+      toast('Pengaturan berhasil disimpan');
+    }
+
+    async function approveUser(userId) {
+      const actor = getCurrentUser();
+      const user = state.users.find((item) => item.id === userId);
+      if (!user) return;
+      user.status = 'Active';
+      user.approvedBy = actor?.name || 'System';
+      saveState();
+      logActivity(actor?.name || 'System', `Menyetujui akun ${user.name}`);
+      handleRoute();
+      toast('Akun berhasil diaktifkan');
+    }
+
+    async function toggleUserStatus(userId) {
+      const actor = getCurrentUser();
+      const user = state.users.find((item) => item.id === userId);
+      if (!user) return;
+      if (actor?.id === user.id) return notify('Aksi ditolak', 'Anda tidak dapat menonaktifkan akun sendiri.', 'warning');
+      user.status = user.status === 'Active' ? 'Inactive' : 'Active';
+      saveState();
+      logActivity(actor?.name || 'System', `Mengubah status user ${user.name} menjadi ${user.status}`);
+      handleRoute();
+      toast(`Status ${user.name}: ${user.status}`);
+    }
+
+    async function resetUserPassword(userId) {
+      const actor = getCurrentUser();
+      const user = state.users.find((item) => item.id === userId);
+      if (!user) return;
+      const tempPassword = `Reset${Math.floor(Math.random() * 9000 + 1000)}`;
+      user.passwordHash = await hashPassword(tempPassword);
+      saveState();
+      logActivity(actor?.name || 'System', `Reset password user ${user.name}`);
+      await notify('Password direset', `Password sementara untuk ${user.name}: ${tempPassword}`, 'success');
+      handleRoute();
+    }
+
+    async function deleteUser(userId) {
+      const actor = getCurrentUser();
+      const user = state.users.find((item) => item.id === userId);
+      if (!user) return;
+      if (actor?.id === user.id) return notify('Aksi ditolak', 'Anda tidak dapat menghapus akun sendiri.', 'warning');
+      const result = await Swal.fire({
+        title: 'Hapus pengguna?',
+        text: `Data ${user.name} akan dihapus permanen.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, hapus',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#dc3545'
+      });
+      if (!result.isConfirmed) return;
+      state.users = state.users.filter((item) => item.id !== userId);
+      saveState();
+      logActivity(actor?.name || 'System', `Menghapus user ${user.name}`);
+      handleRoute();
+      toast('Pengguna berhasil dihapus');
+    }
+
+    async function deleteStudent(studentId) {
+      const actor = getCurrentUser();
+      const student = state.students.find((item) => item.id === studentId);
+      if (!student) return;
+      const result = await Swal.fire({
+        title: 'Hapus siswa?',
+        text: `Data ${student.name} akan dihapus.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, hapus',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#dc3545'
+      });
+      if (!result.isConfirmed) return;
+      state.students = state.students.filter((item) => item.id !== studentId);
+      state.attendance = state.attendance.filter((item) => item.nis !== student.nis);
+      saveState();
+      logActivity(actor?.name || 'System', `Menghapus data siswa ${student.name}`);
+      handleRoute();
+      toast('Siswa berhasil dihapus');
+    }
+
+    async function deleteClass(classId) {
+      const actor = getCurrentUser();
+      const kelas = state.classes.find((item) => item.id === classId);
+      if (!kelas) return;
+      const hasStudents = state.students.some((student) => student.className === kelas.name);
+      if (hasStudents) return notify('Aksi ditolak', 'Masih ada siswa di kelas ini. Pindahkan atau hapus data siswa terlebih dahulu.', 'warning');
+      const result = await Swal.fire({
+        title: 'Hapus kelas?',
+        text: `Kelas ${kelas.name} akan dihapus.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, hapus',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#dc3545'
+      });
+      if (!result.isConfirmed) return;
+      state.classes = state.classes.filter((item) => item.id !== classId);
+      saveState();
+      logActivity(actor?.name || 'System', `Menghapus kelas ${kelas.name}`);
+      handleRoute();
+      toast('Kelas berhasil dihapus');
+    }
+
+    async function validateReport(date, className) {
+      const actor = getCurrentUser();
+      state.validations.push({
+        id: uid('VAL'),
+        date,
+        className,
+        validatedBy: actor?.name || 'System',
+        validatedAt: new Date().toISOString()
+      });
+      saveState();
+      logActivity(actor?.name || 'System', `Memvalidasi laporan absensi ${className} tanggal ${date}`);
+      handleRoute();
+      toast('Laporan berhasil divalidasi');
+    }
+
+    function exportUsersExcel() {
+      exportToExcel('users-eabsen.xlsx', state.users.map((user) => ({
+        ID: user.id,
+        Nama: user.name,
+        Username: user.username,
+        Email: user.email,
+        HP: user.phone,
+        Role: user.role,
+        Status: user.status,
+        Kelas: user.assignedClass,
+        Registrasi: user.registeredAt
+      })));
+    }
+
+    function exportStudentsExcel() {
+      exportToExcel('siswa-eabsen.xlsx', state.students.map((student) => ({
+        ID: student.id,
+        NIS: student.nis,
+        NISN: student.nisn,
+        Nama: student.name,
+        JenisKelamin: student.gender,
+        TempatLahir: student.birthPlace,
+        TanggalLahir: student.birthDate,
+        Kelas: student.className,
+        WaliKelas: student.homeroom,
+        NomorOrangTua: student.parentPhone
+      })));
+    }
+
+    function exportLogsExcel() {
+      exportToExcel('audit-log-eabsen.xlsx', state.logs.map((log) => ({
+        ID: log.id,
+        User: log.user,
+        Aktivitas: log.activity,
+        Tanggal: log.date,
+        Waktu: log.time
+      })));
+    }
+
+    function exportAttendanceExcel() {
+      exportToExcel('rekap-absensi.xlsx', filteredAttendance().map((item) => ({
+        ID: item.id,
+        Tanggal: item.date,
+        Jam: item.time,
+        NIS: item.nis,
+        NamaSiswa: item.name,
+        Kelas: item.className,
+        Status: item.status,
+        Keterangan: item.note,
+        InputOleh: item.inputBy
+      })));
+    }
+
+    function exportAttendancePdf() {
+      exportToPDF(
+        'Rekap Absensi Sekolah',
+        ['Tanggal', 'Jam', 'NIS', 'Nama Siswa', 'Kelas', 'Status', 'Keterangan', 'Input Oleh'],
+        filteredAttendance().map((item) => [formatDateID(item.date), item.time, item.nis, item.name, item.className, item.status, item.note || '-', item.inputBy || '-']),
+        'rekap-absensi.pdf'
+      );
+    }
+
+    function exportReportsExcel() {
+      const rows = groupedReports().map(reportRow).filter((row) => !ui.reportMonth || row.date.startsWith(ui.reportMonth)).map((row) => ({
+        Tanggal: row.date,
+        Kelas: row.className,
+        TotalSiswa: row.totalStudents,
+        Tercatat: row.recorded,
+        Hadir: row.hadir,
+        Persentase: row.presentase,
+        Validasi: row.validation ? 'Validated' : 'Belum',
+        Validator: row.validation?.validatedBy || ''
+      }));
+      exportToExcel('laporan-absensi.xlsx', rows);
+    }
+
+    function exportReportsPdf() {
+      const rows = groupedReports().map(reportRow).filter((row) => !ui.reportMonth || row.date.startsWith(ui.reportMonth));
+      exportToPDF(
+        'Laporan Absensi & Validasi',
+        ['Tanggal', 'Kelas', 'Total Siswa', 'Tercatat', 'Hadir', 'Persentase', 'Validasi', 'Validator'],
+        rows.map((row) => [formatDateID(row.date), row.className, row.totalStudents, row.recorded, row.hadir, `${row.presentase}%`, row.validation ? 'Validated' : 'Belum', row.validation?.validatedBy || '-']),
+        'laporan-absensi.pdf'
+      );
+    }
+
+    function printSingleReport(date, className) {
+      const records = getAttendanceRecords(date, className);
+      exportToPDF(
+        `Laporan Absensi ${className} - ${formatDateID(date)}`,
+        ['Jam', 'NIS', 'Nama Siswa', 'Status', 'Keterangan', 'Input Oleh'],
+        records.map((item) => [item.time, item.nis, item.name, item.status, item.note || '-', item.inputBy || '-']),
+        `laporan-${className}-${date}.pdf`
+      );
+    }
+
+    async function testConnection() {
+      const url = document.getElementById('settingsAppScriptUrl').value.trim() || state.settings.appScriptUrl;
+      if (!url) return notify('URL belum diisi', 'Masukkan URL Web App Google Apps Script terlebih dahulu.', 'warning');
+      try {
+        const response = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=health`);
+        const text = await response.text();
+        await notify('Koneksi berhasil', `Respon diterima dari Apps Script. Preview: ${text.slice(0, 120)}`, 'success');
+      } catch (error) {
+        await notify('Koneksi gagal', `Tidak dapat mengakses endpoint. ${error.message || ''}`, 'error');
+      }
+    }
+
+    function bindModalLifecycle() {
+      document.getElementById('scannerModal').addEventListener('hidden.bs.modal', stopQrScanner);
+      sidebarBackdrop.addEventListener('click', closeSidebar);
+    }
+
+    function bindGlobalEvents() {
+      if (globalEventsBound) return;
+      globalEventsBound = true;
+      bindModalLifecycle();
+
+      window.addEventListener('hashchange', handleRoute);
+
+      document.addEventListener('submit', async (event) => {
+        if (event.target.id === 'loginForm') return submitLogin(event);
+        if (event.target.id === 'registerForm') return submitRegister(event);
+        if (event.target.id === 'userForm') return submitUserForm(event);
+        if (event.target.id === 'studentForm') return submitStudentForm(event);
+        if (event.target.id === 'classForm') return submitClassForm(event);
+        if (event.target.id === 'profileForm') return submitProfileForm(event);
+        if (event.target.id === 'settingsForm') return submitSettingsForm(event);
+      });
+
+      document.addEventListener('click', async (event) => {
+        const actionEl = event.target.closest('[data-action]');
+        if (!actionEl) return;
+        const action = actionEl.dataset.action;
+        const id = actionEl.dataset.id;
+
+        if (action === 'toggle-sidebar') return toggleSidebar();
+        if (action === 'toggle-theme' || action === 'toggle-theme-public') { setTheme(!state.settings.darkMode); return handleRoute(); }
+        if (action === 'logout') {
+          const user = getCurrentUser();
+          if (user) logActivity(user.name, 'Logout dari aplikasi');
+          clearSession();
+          closeSidebar();
+          window.location.hash = 'login';
+          handleRoute();
+          return toast('Berhasil logout');
+        }
+        if (action === 'forgot-password') return notify('Lupa Password', 'Silakan hubungi Super Admin untuk reset password akun Anda.', 'info');
+        if (action === 'open-user-modal') return openUserModal();
+        if (action === 'edit-user') return openUserModal(id);
+        if (action === 'approve-user') return approveUser(id);
+        if (action === 'toggle-user-status') return toggleUserStatus(id);
+        if (action === 'reset-password') return resetUserPassword(id);
+        if (action === 'delete-user') return deleteUser(id);
+        if (action === 'open-student-modal') return openStudentModal();
+        if (action === 'edit-student') return openStudentModal(id);
+        if (action === 'delete-student') return deleteStudent(id);
+        if (action === 'open-class-modal') return openClassModal();
+        if (action === 'edit-class') return openClassModal(id);
+        if (action === 'delete-class') return deleteClass(id);
+        if (action === 'show-student-qr') return showStudentQr(id);
+        if (action === 'generate-all-qr') return generateAllStudentQrs();
+        if (action === 'download-qr') {
+          if (!activeQrStudent || !qrDownloadDataUrl) return;
+          return downloadCanvasDataUrl(qrDownloadDataUrl, `qr-${activeQrStudent.nis}.png`);
+        }
+        if (action === 'open-scanner') return startQrScanner();
+        if (action === 'open-profile-modal') return openProfileModal();
+        if (action === 'open-settings-modal') return openSettingsModal();
+        if (action === 'backup-json') return exportJsonBackup();
+        if (action === 'import-students') return document.getElementById('studentImportInput')?.click();
+        if (action === 'export-students') return exportStudentsExcel();
+        if (action === 'export-users') return exportUsersExcel();
+        if (action === 'export-logs') return exportLogsExcel();
+        if (action === 'export-attendance-excel') return exportAttendanceExcel();
+        if (action === 'export-attendance-pdf') return exportAttendancePdf();
+        if (action === 'export-reports-excel') return exportReportsExcel();
+        if (action === 'export-reports-pdf') return exportReportsPdf();
+        if (action === 'set-all-hadir') {
+          document.querySelectorAll('.attendance-status').forEach((select) => { select.value = 'Hadir'; });
+          return toast('Semua status diisi Hadir');
+        }
+        if (action === 'save-attendance') return saveAttendanceBatch();
+        if (action === 'quick-present') return quickSetPresent(id);
+        if (action === 'wa-student') {
+          const student = state.students.find((item) => item.id === id);
+          if (!student) return;
+          const record = getAttendanceByNisDate(student.nis, today());
+          const msg = `Assalamu'alaikum, berikut informasi absensi siswa ${student.name} (${student.className}) pada ${formatDateID(today())}: ${record ? record.status : 'Belum tercatat'}${record?.note ? ' - ' + record.note : ''}.`;
+          return sendWhatsAppMessage(student.parentPhone, msg);
+        }
+        if (action === 'send-class-wa') {
+          const user = getCurrentUser();
+          const className = user.role === 'Wali Kelas' ? userClassForHomeroom(user) : (document.getElementById('attendanceClass')?.value || ui.attendanceClass);
+          const date = document.getElementById('attendanceDate')?.value || ui.attendanceDate;
+          return sendWhatsAppMessage('', generateAttendanceSummaryMessage(className, date));
+        }
+        if (action === 'preview-proof') {
+          const studentId = actionEl.dataset.studentId;
+          const student = state.students.find((item) => item.id === studentId);
+          const record = student ? getAttendanceByNisDate(student.nis, ui.attendanceDate) : null;
+          const proof = proofDrafts[studentId] || record?.proof;
+          if (!proof) return;
+          return Swal.fire({
+            title: 'Preview Bukti Izin',
+            html: proof.includes('application/pdf') ? `<iframe src="${proof}" style="width:100%;height:70vh;border:none;"></iframe>` : `<img src="${proof}" alt="Bukti" class="img-fluid rounded-4">`,
+            width: '900px',
+            confirmButtonColor: '#0d6efd'
+          });
+        }
+        if (action === 'copy-gas-file') {
+          const content = GAS_FILES[actionEl.dataset.file] || '';
+          await navigator.clipboard.writeText(content);
+          return toast(`${actionEl.dataset.file} berhasil disalin`);
+        }
+        if (action === 'validate-report') return validateReport(actionEl.dataset.date, actionEl.dataset.class);
+        if (action === 'print-report') return printSingleReport(actionEl.dataset.date, actionEl.dataset.class);
+        if (action === 'test-connection') return testConnection();
+      });
+
+      document.addEventListener('change', async (event) => {
+        const target = event.target;
+        if (target.id === 'studentImportInput' && target.files?.[0]) {
+          await importStudentsFromExcel(target.files[0]);
+          target.value = '';
+        }
+        if (target.id === 'attendanceDate') {
+          ui.attendanceDate = target.value;
+          handleRoute();
+        }
+        if (target.id === 'attendanceClass') {
+          ui.attendanceClass = target.value;
+          handleRoute();
+        }
+        if (target.id === 'rekapDate') {
+          ui.rekapDate = target.value;
+          handleRoute();
+        }
+        if (target.id === 'rekapClass') {
+          ui.rekapClass = target.value;
+          handleRoute();
+        }
+        if (target.id === 'rekapStudent') {
+          ui.rekapStudent = target.value;
+          handleRoute();
+        }
+        if (target.id === 'rekapStatus') {
+          ui.rekapStatus = target.value;
+          handleRoute();
+        }
+        if (target.id === 'reportMonth') {
+          ui.reportMonth = target.value;
+          handleRoute();
+        }
+        if (target.id === 'monitoringRange') {
+          ui.monitoringRange = target.value;
+          handleRoute();
+        }
+        if (target.id === 'userPhotoInput' && target.files?.[0]) {
+          tempUserPhoto = await fileToDataUrl(target.files[0]);
+          previewAvatar('userPhotoPreview', tempUserPhoto, document.getElementById('userName').value || 'U');
+        }
+        if (target.id === 'profilePhotoInput' && target.files?.[0]) {
+          tempProfilePhoto = await fileToDataUrl(target.files[0]);
+          previewAvatar('profilePreview', tempProfilePhoto, document.getElementById('profileName').value || 'P');
+        }
+        if (target.classList.contains('proof-input') && target.files?.[0]) {
+          const studentId = target.dataset.studentId;
+          proofDrafts[studentId] = await fileToDataUrl(target.files[0]);
+          toast('Bukti izin terunggah');
+          handleRoute();
+        }
+      });
+    }
+
+    (async function bootstrapApp() {
+      await initializeState();
+      populateClassOptions();
+      bindGlobalEvents();
+      handleRoute();
+    })();
+  </script>
+</body>
+</html>
